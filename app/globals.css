@@ -83,7 +83,8 @@ ul { padding: 0; list-style: none; }
 .stage { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: hidden; background: #000; }
 .floor { position: absolute; inset: 0; width: 100%; height: 100%; }
 .stage > .device { --dh: max(112svh, 694px); position: absolute; height: var(--dh); top: -4%; left: calc(64% - var(--dh) * 0.652); }
-.device { position: relative; display: block; max-width: none; }
+/* Every render fades its floor reflection to nothing well inside its own box, so no reflection ever ends in a straight line. */
+.device { position: relative; display: block; max-width: none; --fade-a: calc((var(--base, 0.8) + 0.015) * 100%); --fade-b: calc((var(--base, 0.8) + (1 - var(--base, 0.8)) * 0.56) * 100%); -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-a), rgba(0, 0, 0, 0.42) calc((var(--fade-a) + var(--fade-b)) / 2), transparent var(--fade-b)); mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-a), rgba(0, 0, 0, 0.42) calc((var(--fade-a) + var(--fade-b)) / 2), transparent var(--fade-b)); }
 .device picture { display: contents; }
 .device-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mix-blend-mode: screen; user-select: none; -webkit-user-drag: none; pointer-events: none; }
 /* contact shadow: the floor goes dark where the base touches it, so the phone sits on the stage */
@@ -112,6 +113,11 @@ ul { padding: 0; list-style: none; }
 .tok-tag-r { left: calc(100% + 12px); }
 .tok-tag-l { right: calc(100% + 12px); text-align: right; }
 @keyframes bob { 0%, 100% { transform: translateY(-7px) rotate(-1.5deg); } 50% { transform: translateY(7px) rotate(1.5deg); } }
+
+/* Where the pinned stage ends, the floor, the reflection and the phone sink into black over a tall fade,
+   so the section never ends in a line. The fade belongs to the section, so it only arrives as the stage un-pins. */
+.call::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 50svh; background: linear-gradient(to bottom, transparent 0, rgba(0, 0, 0, 0.5) 38%, rgba(0, 0, 0, 0.9) 68%, #000 88%); pointer-events: none; z-index: 2; }
+.chapters { z-index: 3; }
 
 /* chapters beside the phone */
 .chapters { position: relative; margin-top: -100svh; pointer-events: none; }
@@ -275,7 +281,7 @@ ul { padding: 0; list-style: none; }
 .stack { display: flex; flex-direction: column; min-width: 0; }
 .stack-pic { position: relative; width: 100%; }
 .stack-pic picture { display: contents; }
-.stack-pic img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
+.stack-pic img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; -webkit-mask-image: linear-gradient(to bottom, #000 72%, transparent 94%); mask-image: linear-gradient(to bottom, #000 72%, transparent 94%); }
 .stack-mark { position: absolute; display: block; color: #fff; opacity: 0.9; }
 .stack-mark svg { display: block; width: 100%; height: 100%; }
 .stack-fig { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
@@ -669,7 +675,7 @@ ul { padding: 0; list-style: none; }
   .stacks { display: none; }
   .tier-list { display: block; border-top: 1px solid var(--line); }
   .tier-list li { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto auto; gap: 0 14px; align-items: end; padding: 10px 0 14px; border-bottom: 1px solid var(--line); }
-  .tl-pic { position: relative; display: block; overflow: hidden; align-self: end; margin-bottom: -14px; }
+  .tl-pic { position: relative; display: block; overflow: hidden; align-self: end; margin-bottom: -14px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent calc(100% - 3px)); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent calc(100% - 3px)); }
   .tl-img { position: absolute; left: 0; display: block; }
   .tl-img picture { display: contents; }
   .tl-img img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; display: block; }

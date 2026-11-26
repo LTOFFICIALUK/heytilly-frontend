@@ -39,7 +39,7 @@ const Device = ({ shot, children, mirror, className = "", priority = false }: { 
   const front = [a, b, [b[0] + 0.3, b[1] + 0.4], [a[0] - 0.3, a[1] + 0.4]].map((p) => p.join(",")).join(" ")
 
   return (
-    <div className={`device ${className}`} ref={box} style={{ aspectRatio: `${meta.w} / ${meta.h}` }} data-shot={shot}>
+    <div className={`device ${className}`} ref={box} style={{ aspectRatio: `${meta.w} / ${meta.h}`, ["--base" as string]: meta.base[1] }} data-shot={shot}>
       <svg className="device-foot" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <filter id={`foot-${shot}`} x="-0.5" y="-0.5" width="2" height="2" filterUnits="userSpaceOnUse">
