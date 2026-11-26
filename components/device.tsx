@@ -31,8 +31,24 @@ const Device = ({ shot, children, mirror, className = "", priority = false }: { 
     return () => ro.disconnect()
   }, [meta])
 
+  // Where the phone meets the floor: the footprint of its base, used for the contact shadow.
+  const foot = [0, 2, 6, 4].map((i) => meta.body[i].join(",")).join(" ")
+
+  // Only the floor in front of the base takes the shadow, so the metal edge keeps its highlight.
+  const [a, b] = [meta.body[0], meta.body[4]]
+  const front = [a, b, [b[0] + 0.3, b[1] + 0.4], [a[0] - 0.3, a[1] + 0.4]].map((p) => p.join(",")).join(" ")
+
   return (
     <div className={`device ${className}`} ref={box} style={{ aspectRatio: `${meta.w} / ${meta.h}` }} data-shot={shot}>
+      <svg className="device-foot" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <filter id={`foot-${shot}`} x="-0.5" y="-0.5" width="2" height="2" filterUnits="userSpaceOnUse">
+            <feGaussianBlur stdDeviation="0.012 0.009" />
+          </filter>
+          <clipPath id={`floor-${shot}`}><polygon points={front} /></clipPath>
+        </defs>
+        <g clipPath={`url(#floor-${shot})`}><polygon points={foot} filter={`url(#foot-${shot})`} /></g>
+      </svg>
       <picture>
         <source srcSet={`/stage/${shot}.avif`} type="image/avif" />
         <img className="device-img" src={`/stage/${shot}.webp`} alt="A slab phone standing on a black reflective stage" width={meta.w} height={meta.h} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"} decoding="async" />
