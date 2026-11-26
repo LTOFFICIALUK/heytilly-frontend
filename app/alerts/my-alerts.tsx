@@ -8,6 +8,7 @@ import { compact, nextLevel, price, usd, when } from "../../lib/fmt"
 import { useHot, type HotCoin } from "../../components/use-hot"
 import { CoinImg, coinSrc } from "../../components/coin"
 import { useGoodCoins } from "../../components/coin-check"
+import { useMia } from "../../components/use-mia"
 import TimePick from "../../components/time-pick"
 import { sampleData } from "./sample"
 import MinutesGauge from "../../components/minutes-gauge"
@@ -71,6 +72,7 @@ const MyAlerts = () => {
   const { coins: allHot } = useHot(60000)
   // only coins whose art passes the same check the landing board uses
   const hot = useGoodCoins(allHot, srcOf)
+  const { mia: miaCoin, live: miaLive } = useMia(60000)
   const [sample, setSample] = useState(false)
   const [sampled, setSampled] = useState(false)
   const [saveOpen, setSaveOpen] = useState(false)
@@ -233,7 +235,17 @@ const MyAlerts = () => {
         {hot.length ? (
           <div className="example" aria-label="How your alerts will look">
             <div className="example-head"><span>How an alert looks</span><span>Live prices, example levels</span></div>
-            {hot.slice(0, 3).map((c, i) => {
+            {/* HeyMia's own coin leads the example. It shows figures only when its market is live. */}
+            {!miaLive ? (
+              <div className="alert-row">
+                <CoinImg coin={miaCoin} size={44} />
+                <div className="alert-coin"><b>${miaCoin.ticker}</b><small>{miaCoin.name}</small></div>
+                <div className="alert-level"><small>Market cap up to</small><b>Your level</b></div>
+                <div className="alert-track"><small>Mia rings the second it hits</small></div>
+                <div className="alert-how"><span className="alert-status is-armed">Watching</span><Via how="call" /></div>
+              </div>
+            ) : null}
+            {(miaLive ? [miaCoin, ...hot.slice(0, 2)] : hot.slice(0, 2)).map((c, i) => {
               const lv = nextLevel(c.marketCap)
               const p = lv && c.marketCap ? Math.round((c.marketCap / lv) * 100) : 0
               return (

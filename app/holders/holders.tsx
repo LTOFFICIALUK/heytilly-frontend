@@ -58,7 +58,7 @@ const Holders = () => {
     <div className="holders">
       <div className="holders-head">
         <h1>Hold more, hear from Mia more.</h1>
-        <p className="lede">Everyone gets one alert and five minutes with Mia a week. Hold the HeyMia coin and your alerts and talk time go up on their own. Your balance is read from Phantom with a signed message. No transaction, nothing to claim.</p>
+        <p className="lede">Everyone gets one alert and five minutes with Mia a week. Hold $MIA and your alerts and talk time go up on their own. Your balance is read from Phantom with a signed message. No transaction, nothing to claim.</p>
       </div>
       {sample ? <p className="sample-bar" role="note"><b>Sample</b><span>Design review view. The highlighted tier is an example.</span><Link className="link" href="/holders">Leave sample</Link></p> : null}
       <TierStacks current={sample ? "Plus" : current} tiers={tiersFrom(tier)} />

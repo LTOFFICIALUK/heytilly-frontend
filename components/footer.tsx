@@ -2,26 +2,20 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { BRAND, COLOURWAYS, STORE } from "../config/brand"
+import { BRAND } from "../config/brand"
 import { Mark, Wordmark } from "./marks"
 
 const Footer = () => {
   const [copied, setCopied] = useState(false)
-  const [cw, setCw] = useState<string>(COLOURWAYS[0].id)
 
+  // HeyMia has one colour. Clear the choice an earlier version of the site may have stored.
   useEffect(() => {
-    setCw(document.documentElement.dataset.cw || COLOURWAYS[0].id)
-  }, [])
-
-  const pick = (id: string) => {
-    setCw(id)
-    document.documentElement.dataset.cw = id
     try {
-      localStorage.setItem(STORE.colourway, id)
+      localStorage.removeItem("heymia-colourway")
     } catch {
-      // the choice still holds for this visit
+      // nothing stored
     }
-  }
+  }, [])
 
   const copy = async () => {
     try {
@@ -42,7 +36,7 @@ const Footer = () => {
         </Link>
         {BRAND.ca ? (
           <div className="foot-ca">
-            <span className="foot-label">CA</span>
+            <span className="foot-label">${BRAND.ticker} CA</span>
             <code>{BRAND.ca}</code>
             <button type="button" className="icon-btn" onClick={copy} aria-label={copied ? "Copied" : "Copy the contract address"}>
               {copied ? (
@@ -61,13 +55,6 @@ const Footer = () => {
           <Link href="/terms">Terms</Link>
           <Link href="/privacy">Privacy</Link>
         </nav>
-        <div className="cw" role="radiogroup" aria-label="Accent colour">
-          {COLOURWAYS.map((c) => (
-            <button key={c.id} type="button" role="radio" aria-checked={cw === c.id} aria-label={c.name} title={c.name} onClick={() => pick(c.id)}>
-              <i style={{ background: c.accent }} />
-            </button>
-          ))}
-        </div>
       </div>
     </footer>
   )

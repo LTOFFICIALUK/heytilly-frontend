@@ -27,8 +27,8 @@ export const buildCall = (coin: ScriptCoin) => {
       { role: "mia", text: `Hey, it's Mia. ${t} is past your ${spoken(level)} level.` },
       { role: "mia", text: `It's at ${spoken(coin.marketCap)} market cap right now.` },
     ],
-    [{ role: "you", text: "Nice. How's the volume looking?" }],
-    [{ role: "mia", text: `${cap(spoken(coin.volume24h))} dollars traded in the last day.${move}` }],
+    [{ role: "you", text: coin.volume24h ? "Nice. How's the volume looking?" : "Nice. How's it looking?" }],
+    [{ role: "mia", text: coin.volume24h ? `${cap(spoken(coin.volume24h))} dollars traded in the last day.${move}` : `It's holding at ${spoken(coin.marketCap)} market cap.${move}` }],
     [
       { role: "you", text: `Call me again at ${spoken(next)}.` },
       { role: "mia", text: `Done. I'll ring you when ${t} gets to ${spoken(next)}.` },
@@ -84,5 +84,40 @@ export const buildChat = (coin: ScriptCoin): Turn[] => {
   return [
     { role: "you", text: "Hey Mia, what's moving?" },
     { role: "mia", text: `Hey! ${move} It's at ${spoken(coin.marketCap)} market cap.` },
+  ]
+}
+
+// The same call with no market figures in it, for when the coin's numbers can't be shown
+// (before launch, or if its market can't be read for a moment). Nothing here states a number.
+export const plainCall = (ticker: string): Turn[][] => {
+  const t = `$${ticker}`
+  return [
+    [],
+    [
+      { role: "mia", text: `Hey, it's Mia. ${t} just hit your level.` },
+      { role: "mia", text: "Want the numbers? I've got them right here." },
+    ],
+    [{ role: "you", text: "Go on then. How's it looking?" }],
+    [{ role: "mia", text: "I'll read you the market cap, the volume and the move, exactly as they are this second." }],
+    [
+      { role: "you", text: "Call me again at the next level." },
+      { role: "mia", text: `Done. I'll ring you when ${t} gets there.` },
+    ],
+  ]
+}
+
+export const plainChat = (ticker: string): Turn[] => [
+  { role: "you", text: `Hey Mia, how's $${ticker} doing?` },
+  { role: "mia", text: "Hey! I'm watching it for you. I'll ring you the second it hits your level." },
+]
+
+export const chatAbout = (coin: ScriptCoin): Turn[] => {
+  const t = `$${coin.ticker}`
+  const up1h = coin.change1h != null && coin.change1h >= 0.5
+  const up24h = coin.change24h != null && coin.change24h >= 0.5
+  const move = up1h ? ` It's up ${spokenPct(coin.change1h)} this hour.` : up24h ? ` It's up ${spokenPct(coin.change24h)} on the day.` : ""
+  return [
+    { role: "you", text: `Hey Mia, how's ${t} doing?` },
+    { role: "mia", text: `Hey! ${t} is at ${spoken(coin.marketCap)} market cap.${move}` },
   ]
 }

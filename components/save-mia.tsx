@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react"
 import qrcode from "qrcode-generator"
 import { BRAND } from "../config/brand"
+import { apiSend } from "../lib/api"
 import CallScreen from "./call-screen"
+import { MIA_BASE } from "./use-mia"
 
 // "Save Mia to your contacts": once she is a contact, a call from her shows her name and the Mm face,
 // and a saved contact can be allowed through Do Not Disturb. One tap opens the contact card
@@ -41,6 +43,21 @@ const SaveMia = ({ onSkip, skipLabel = "Not now", className = "" }: { onSkip?: (
   const [kind, setKind] = useState<"ios" | "android" | "desktop">("desktop")
   const [saved, setSaved] = useState(false)
   const [origin, setOrigin] = useState(BRAND.url)
+  const [sending, setSending] = useState(false)
+  const [sent, setSent] = useState("")
+
+  // On a computer the card can also be texted to the checked number (the server allows two a day).
+  const textIt = async () => {
+    setSending(true)
+    setSent("")
+    const r = await apiSend("contact/send", {})
+    setSending(false)
+    if (r.ok) {
+      mark()
+      return setSent("Sent. Open the text on your phone and tap the card.")
+    }
+    setSent(r.status === 401 ? "Check your number first, then Mia can text you her card." : r.error || "That text didn't go out. Scan the code instead.")
+  }
 
   useEffect(() => {
     const ua = navigator.userAgent
@@ -63,7 +80,7 @@ const SaveMia = ({ onSkip, skipLabel = "Not now", className = "" }: { onSkip?: (
     <section className={`save ${className}`} aria-label="Save Mia to your contacts">
       <div className="save-phone" aria-hidden="true">
         <div className="save-screen">
-          <CallScreen mode="ringing" coin={null} />
+          <CallScreen mode="ringing" coin={MIA_BASE} reason="Your level just hit" />
         </div>
       </div>
       <div className="save-copy">
@@ -81,8 +98,10 @@ const SaveMia = ({ onSkip, skipLabel = "Not now", className = "" }: { onSkip?: (
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10" cy="8.500" r="3.500" /><path d="M3.500 19.500a6.500 6.500 0 0 1 13 0M18.500 7.500v5M16 10h5" /></svg>
             {kind === "desktop" ? "Download the contact card" : saved ? "Open the card again" : "Save Mia"}
           </a>
+          {kind === "desktop" ? <button type="button" className="link" disabled={sending} onClick={textIt}>{sending ? "Sending" : "Text it to my phone"}</button> : null}
           {onSkip ? <button type="button" className="link" onClick={onSkip}>{saved ? "Done" : skipLabel}</button> : null}
         </div>
+        {sent ? <p className="save-sent" role="status">{sent}</p> : null}
       </div>
     </section>
   )

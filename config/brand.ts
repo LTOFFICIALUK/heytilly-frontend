@@ -6,6 +6,8 @@ export const BRAND = {
   url: process.env.NEXT_PUBLIC_SITE_URL || "https://heymia.vercel.app",
   x,
   xUrl: `https://x.com/${x}`,
+  // HeyMia's own coin. The address comes only from the environment and stays empty until launch.
+  ticker: "MIA",
   ca: process.env.NEXT_PUBLIC_TOKEN_MINT || "",
   tagline: "Your coin hits the level. Mia calls you.",
   description:
@@ -30,10 +32,3 @@ export const TIERS: Tier[] = [
   { name: "Pro", held: 5_000_000, alerts: 30, alertsPer: "day", minutes: 60, minutesPer: "day", allowance: "30 alerts a day", extra: "Group lines" },
   { name: "Max", held: 10_000_000, alerts: 100, alertsPer: "day", minutes: 120, minutesPer: "day", allowance: "100 alerts a day", extra: "First in the queue" },
 ]
-
-export const COLOURWAYS = [
-  { id: "lilac", name: "Lilac", accent: "#B9A2FF" },
-  { id: "mint", name: "Mint", accent: "#7EF0C2" },
-] as const
-
-export const STORE = { colourway: "heymia-colourway" }

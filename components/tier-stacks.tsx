@@ -1,4 +1,4 @@
-import { TIERS, type Tier } from "../config/brand"
+import { BRAND, TIERS, type Tier } from "../config/brand"
 import { compact } from "../lib/fmt"
 import { Mark } from "./marks"
 import { STACKS } from "./props"
@@ -40,7 +40,7 @@ const TierStacks = ({ current, tiers = TIERS }: { current?: string | null; tiers
             </div>
             <div className="stack-info">
               <b>{t.name}</b>
-              <span className="num">{t.held ? `Hold ${compact(t.held)}` : "No wallet needed"}</span>
+              <span className="num">{t.held ? `Hold ${compact(t.held)} $${BRAND.ticker}` : "No wallet needed"}</span>
               <span>{t.extra}</span>
               {current === t.name ? <em>Your tier</em> : null}
             </div>
@@ -69,7 +69,7 @@ const TierStacks = ({ current, tiers = TIERS }: { current?: string | null; tiers
             </span>
             <span className="tl-name">
               <b>{t.name}</b>
-              <small className="num">{t.held ? `Hold ${compact(t.held)}` : "No wallet"}</small>
+              <small className="num">{t.held ? `Hold ${compact(t.held)} $${BRAND.ticker}` : "No wallet"}</small>
               {current === t.name ? <em>Your tier</em> : null}
             </span>
             <span className="tl-fig"><b className="num">{t.alerts}</b><i>{t.alerts === 1 ? "alert" : "alerts"} {per(t.alertsPer)}</i></span>

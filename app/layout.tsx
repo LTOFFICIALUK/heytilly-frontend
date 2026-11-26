@@ -1,12 +1,12 @@
 import type { Metadata, Viewport } from "next"
-import { BRAND, STORE } from "../config/brand"
+import { BRAND } from "../config/brand"
 import Nav from "../components/nav"
 import Footer from "../components/footer"
 import TabBar from "../components/tabbar"
 import Talk from "../components/talk"
 import "./globals.css"
 
-const image = "/og-heymia-mia-calls-1200x630.png"
+const image = "/og-heymia-mia-1200x630.png"
 const title = "HeyMia. Your coin hits the level, Mia calls you."
 
 export const metadata: Metadata = {
@@ -27,13 +27,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark", width: "device-width", initialScale: 1, viewportFit: "cover" }
 
-// Sets the saved accent colourway before first paint.
-const INIT = `(function(){try{var c=localStorage.getItem('${STORE.colourway}');document.documentElement.dataset.cw=(c==='mint'||c==='lilac')?c:'lilac'}catch(e){document.documentElement.dataset.cw='lilac'}})();`
-
 const RootLayout = ({ children }: { children: React.ReactNode }) => (
-  <html lang="en" data-cw="lilac" suppressHydrationWarning>
+  <html lang="en">
     <head>
-      <script dangerouslySetInnerHTML={{ __html: INIT }} />
       <link rel="preload" href="/fonts/funnel-display.woff2" as="font" type="font/woff2" crossOrigin="" />
       <link rel="preload" href="/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossOrigin="" />
     </head>

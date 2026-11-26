@@ -12,6 +12,7 @@ import { CoinImg } from "../../components/coin"
 import { usd, price, compact } from "../../lib/fmt"
 import { capLabel, checkLevel } from "../../lib/level"
 import SaveMia from "../../components/save-mia"
+import { MIA_BASE } from "../../components/use-mia"
 
 type Coin = { ca: string; ticker: string; name: string; priceUsd: number | null; marketCap: number | null; image?: string | null }
 type TierInfo = { tier?: { name?: string; allowanceLabel?: string }; held?: number; remaining?: number; limit?: number; window?: string; mintSet?: boolean; wallet?: string | null }
@@ -368,10 +369,10 @@ const SetAlert = () => {
         <figure className="flow-phone">
           <Device shot="front">
             <CallScreen
-              mode={!coin ? "idle" : delivery === "sms" ? "text" : "ringing"}
-              idleLine="Pick a coin and your call from Mia shows here."
-              coin={coin}
-              reason={coin ? (level != null ? `${direction === "below" ? "Down to" : "Up to"} your ${levelLabel} ${metric === "mcap" ? "market cap " : "price "}level` : "Pick a level next") : ""}
+              mode={delivery === "sms" && coin ? "text" : "ringing"}
+              coin={coin ?? MIA_BASE}
+              note={coin ? undefined : "Pick a coin and your own call shows here."}
+              reason={!coin ? "Your level just hit" : (level != null ? `${direction === "below" ? "Down to" : "Up to"} your ${levelLabel} ${metric === "mcap" ? "market cap " : "price "}level` : "Pick a level next")}
               stats={coin ? [{ k: "Market cap", v: usd(coin.marketCap) }, { k: "Price", v: price(coin.priceUsd) }] : []}
               textLine={coin ? `Hey, it's Mia. $${coin.ticker} ${direction === "below" ? "came down to" : "got to"} ${levelLabel}${metric === "mcap" ? " market cap" : ""}. Call me if you want the details.` : ""}
             />

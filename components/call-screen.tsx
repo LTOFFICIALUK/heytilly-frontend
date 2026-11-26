@@ -13,6 +13,7 @@ type Props = {
   mode: ScreenMode
   coin: ScreenCoin | null
   reason?: string // "past $2M market cap"
+  note?: string // one line under the coin when there are no figures to show
   stats?: { k: string; v: string; up?: boolean }[]
   turns?: Turn[]
   set?: { title: string; line: string } | null
@@ -47,7 +48,7 @@ const useSeconds = (key: string, cap = 599) => {
 
 const BARS = [0.35, 0.6, 0.9, 0.5, 0.75, 1, 0.55, 0.8, 0.4, 0.95, 0.6, 0.3, 0.7, 0.85, 0.45, 0.65, 0.9, 0.5, 0.35, 0.75, 0.55, 0.4]
 
-const CallScreen = ({ mode, coin, reason, stats, turns = [], set, stamp, idleLine, textLine, onAnswer }: Props) => {
+const CallScreen = ({ mode, coin, reason, note, stats, turns = [], set, stamp, idleLine, textLine, onAnswer }: Props) => {
   const clock = useClock()
   const live = mode === "live"
   const secs = useSeconds(live ? "live" : mode)
@@ -100,6 +101,8 @@ const CallScreen = ({ mode, coin, reason, stats, turns = [], set, stamp, idleLin
                     <div key={s.k}><dt>{s.k}</dt><dd className={s.up ? "up" : ""}>{s.v}</dd></div>
                   ))}
                 </dl>
+              ) : note ? (
+                <p className="cs-note">{note}</p>
               ) : null}
             </div>
           ) : null}

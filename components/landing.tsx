@@ -4,7 +4,7 @@ import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { BRAND } from "../config/brand"
 import { clock, pct, usd } from "../lib/fmt"
-import { buildAsks, buildCall, buildChat, pickExample, pickMover, type Turn } from "../lib/script"
+import { buildAsks, buildCall, chatAbout, pickExample, plainCall, plainChat, type Turn } from "../lib/script"
 import CallScreen from "./call-screen"
 import { CoinImg, SolMark, coinSrc } from "./coin"
 import { useGoodCoins } from "./coin-check"
@@ -16,6 +16,7 @@ import { TalkButton } from "./talk"
 import TierStacks from "./tier-stacks"
 import Tokens from "./tokens"
 import { useHot, type HotCoin } from "./use-hot"
+import { useMia } from "./use-mia"
 import { prettyLine, useLine } from "./use-status"
 
 const CHAPTERS = [
@@ -60,23 +61,30 @@ const useChapter = (count: number) => {
 const srcOf = (c: HotCoin) => coinSrc(c)
 
 const Landing = () => {
-  const { coins: all, at, ready } = useHot(45000)
+  const { coins: all, at } = useHot(45000)
   const coins = useGoodCoins(all, srcOf)
-  // The example coin is held for the visit so the conversation doesn't change under the reader.
-  const [exampleCa, setExampleCa] = useState<string | null>(null)
+  // Every staged call is about HeyMia's own coin. With its market live, each figure comes from that snapshot;
+  // without it, the call is told with no figures at all.
+  const { mia, live, at: miaAt } = useMia()
+  const example = mia
+  const call = useMemo(() => (live ? buildCall(mia) : null), [live, mia])
+  const chapters = useMemo(() => call?.chapters ?? plainCall(mia.ticker), [call, mia.ticker])
+  const stamp = live && miaAt ? `Example call. DexScreener prices at ${clock(miaAt)}.` : "Example call."
+  // The "ask her" section is the one place a visitor picks the coin: it uses $MIA once its market is live,
+  // and a live coin from the board until then. The coin is held for the visit.
+  const [pickedCa, setPickedCa] = useState<string | null>(null)
   useEffect(() => {
-    if (!exampleCa && coins.length >= Math.min(4, all.length) && coins.length) setExampleCa(pickExample(coins)?.ca ?? null)
-  }, [coins, all.length, exampleCa])
-  const example = useMemo(() => coins.find((c) => c.ca === exampleCa) ?? null, [coins, exampleCa])
-  const call = useMemo(() => (example ? buildCall(example) : null), [example])
-  const asks = useMemo(() => (example ? buildAsks(example) : []), [example])
-  const stamp = at ? `Example call. DexScreener prices at ${clock(at)}.` : ""
+    if (!pickedCa && coins.length >= Math.min(4, all.length) && coins.length) setPickedCa(pickExample(coins)?.ca ?? null)
+  }, [coins, all.length, pickedCa])
+  const picked = useMemo(() => coins.find((c) => c.ca === pickedCa) ?? null, [coins, pickedCa])
+  const askCoin = live ? mia : picked
+  const asks = useMemo(() => (askCoin ? buildAsks(askCoin) : []), [askCoin])
+  const askStamp = live ? stamp : at ? `Example call. DexScreener prices at ${clock(at)}.` : ""
 
   const { refs, active, moved } = useChapter(CHAPTERS.length)
   const turns = useMemo(() => {
-    if (!call) return [] as Turn[]
-    return call.chapters.slice(0, active + 1).flat()
-  }, [call, active])
+    return chapters.slice(0, active + 1).flat() as Turn[]
+  }, [chapters, active])
 
   const answer = useCallback(() => {
     refs.current[1]?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" })
@@ -84,39 +92,34 @@ const Landing = () => {
 
   const [quick, setQuick] = useState<QuickCoin | null>(null)
   useEffect(() => {
-    if (!quick && example) setQuick(example)
-  }, [example, quick])
+    if (!quick && (live ? mia : picked)) setQuick(live ? mia : picked)
+  }, [live, mia, picked, quick])
 
   const [ask, setAsk] = useState(0)
   const line = useLine()
-  // the chat example holds one coin for the visit, like the call example
-  const [moverCa, setMoverCa] = useState<string | null>(null)
-  useEffect(() => {
-    if (!moverCa && exampleCa && coins.length) setMoverCa(pickMover(coins, exampleCa)?.ca ?? exampleCa)
-  }, [coins, exampleCa, moverCa])
-  const mover = useMemo(() => coins.find((c) => c.ca === moverCa) ?? null, [coins, moverCa])
-  const chat = useMemo(() => (mover ? buildChat(mover) : []), [mover])
-  // floating tokens: everything but the example coin (the hot list is already de-duplicated)
-  const floaters = useMemo(() => coins.filter((c) => c.ca !== exampleCa), [coins, exampleCa])
+  const chat = useMemo(() => (live ? chatAbout(mia) : plainChat(mia.ticker)), [live, mia])
+  const floaters = coins
   const board = coins.slice(0, 7)
 
-  const stats = example && call
+  const stats = call
     ? [
         { k: "Now", v: call.nowLabel },
         ...(call.moveLabel ? [{ k: call.moveLabel.endsWith("1h") ? "1h" : "24h", v: call.moveLabel.split(" ")[0], up: true }] : []),
-        { k: "Vol 24h", v: usd(example.volume24h) },
+        ...(mia.volume24h ? [{ k: "Vol 24h", v: usd(mia.volume24h) }] : []),
       ]
     : []
+  const reason = call ? `Past your ${call.levelLabel} level` : "Your level just hit"
+  const note = call ? undefined : "Pick up and she reads you the numbers."
 
   const screen = (interactive: boolean) => (
     <CallScreen
-      mode={!example ? "idle" : active === 0 ? "ringing" : "live"}
-      idleLine={ready ? "Live prices are loading." : "Connecting to live prices."}
+      mode={active === 0 ? "ringing" : "live"}
       coin={example}
-      reason={call ? `Past your ${call.levelLabel} level` : ""}
+      reason={reason}
+      note={note}
       stats={stats}
       turns={turns}
-      set={active >= 4 && example && call ? { title: "New alert set", line: `$${example.ticker} at ${call.nextLabel} market cap. Mia calls.` } : null}
+      set={active >= 4 ? { title: "New alert set", line: call ? `$${example.ticker} at ${call.nextLabel} market cap. Mia calls.` : `$${example.ticker} at your next level. Mia calls.` } : null}
       stamp={stamp}
       onAnswer={interactive ? answer : undefined}
     />
@@ -126,7 +129,7 @@ const Landing = () => {
     <div className="landing">
       <section className="call" id="call" aria-label="How a call from Mia goes">
         <div className="stage">
-          <Floor shot="hero" ringing={active === 0 && Boolean(example)} target=".device" />
+          <Floor shot="hero" ringing={active === 0} target=".device" />
           <Tokens coins={floaters} clear={moved} />
           <Device shot="hero" priority mirror={screen(false)}>{screen(true)}</Device>
         </div>
@@ -141,7 +144,7 @@ const Landing = () => {
             <p className="hero-note"><SolMark /> Any Solana coin. One alert a week is free.</p>
           </article>
           {CHAPTERS.slice(1).map((c, i) => {
-            const lines = call?.chapters[i + 1] ?? []
+            const lines = chapters[i + 1] ?? []
             return (
               <article key={c.id} className={`chapter${active === i + 1 ? " on" : ""}`} ref={(el) => { refs.current[i + 1] = el }}>
                 <h2>{c.title}</h2>
@@ -153,7 +156,7 @@ const Landing = () => {
                     ))}
                   </div>
                 ) : null}
-                {i === 0 && stamp ? <p className="stamp">{stamp} Numbers are live. The caller is an example.</p> : null}
+                {i === 0 ? <p className="stamp">{live ? `${stamp} Numbers are live. The caller is an example.` : "Example call. The caller is an example."}</p> : null}
               </article>
             )
           })}
@@ -200,7 +203,7 @@ const Landing = () => {
         <div className="ask-grid">
           <div className="ask-copy">
             <h2>Ask her like you'd ask a friend.</h2>
-            <p className="lede">Tap a question. The answer on the phone is built from this minute's numbers{example ? ` for $${example.ticker}` : ""}.</p>
+            <p className="lede">Tap a question. The answer on the phone is built from this minute's numbers{askCoin ? ` for $${askCoin.ticker}` : ""}.</p>
             <ul className="asks">
               {asks.map((a, i) => (
                 <li key={a.q}>
@@ -215,11 +218,11 @@ const Landing = () => {
           <div className="ask-stage">
             <Device shot="front">
               <CallScreen
-                mode={example && asks.length ? "live" : "idle"}
+                mode={askCoin && asks.length ? "live" : "idle"}
                 idleLine="Live prices are loading."
-                coin={example}
+                coin={askCoin}
                 turns={asks[ask] ? [{ role: "you", text: asks[ask].q }, { role: "mia", text: asks[ask].a }] : []}
-                stamp={stamp}
+                stamp={askStamp}
               />
             </Device>
           </div>
@@ -230,7 +233,7 @@ const Landing = () => {
         <div className="talk-grid">
           <div className="talk-stage">
             <Device shot="talk">
-              <CallScreen mode={mover ? "live" : "idle"} idleLine="Live prices are loading." coin={mover} turns={chat} stamp={at ? `Example chat. DexScreener prices at ${clock(at)}.` : ""} />
+              <CallScreen mode="live" coin={mia} turns={chat} stamp={live && miaAt ? `Example chat. DexScreener prices at ${clock(miaAt)}.` : "Example chat."} />
             </Device>
           </div>
           <div className="talk-copy">
@@ -268,7 +271,7 @@ const Landing = () => {
       <section className="band tiers-band" id="holders">
         <div className="band-head">
           <h2>Hold more, hear from Mia more.</h2>
-          <p className="lede">Everyone starts with one alert and five minutes with Mia a week. Holders get a bigger allowance of alerts and talk time, read from Phantom with a signed message.</p>
+          <p className="lede">Everyone starts with one alert and five minutes with Mia a week. Hold $MIA for a bigger allowance of alerts and talk time, read from Phantom with a signed message.</p>
         </div>
         <TierStacks />
         <Link className="tlink" href="/holders">See your tier</Link>
@@ -280,10 +283,10 @@ const Landing = () => {
       </section>
 
       <section className="closing">
-        <Floor shot="close" ringing={Boolean(example)} target=".device" />
+        <Floor shot="close" ringing target=".device" />
         <div className="closing-stage">
           <Device shot="close">
-            <CallScreen mode={example ? "ringing" : "idle"} idleLine="Live prices are loading." coin={example} reason={call ? `Past your ${call.levelLabel} level` : ""} stats={stats} />
+            <CallScreen mode="ringing" coin={example} reason={reason} note={note} stats={stats} />
           </Device>
         </div>
         <div className="closing-copy">

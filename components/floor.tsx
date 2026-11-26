@@ -178,11 +178,6 @@ const Floor = ({ shot, ringing, target }: { shot: ShotName; ringing: boolean; ta
       if (visible) kick()
     })
     io.observe(canvas)
-    const mo = new MutationObserver(() => {
-      readAccent()
-      kick()
-    })
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-cw"] })
     window.addEventListener("pointermove", move, { passive: true })
     document.addEventListener("pointerleave", leave)
     rebuild()
@@ -190,7 +185,6 @@ const Floor = ({ shot, ringing, target }: { shot: ShotName; ringing: boolean; ta
       cancelAnimationFrame(raf)
       ro.disconnect()
       io.disconnect()
-      mo.disconnect()
       window.removeEventListener("pointermove", move)
       document.removeEventListener("pointerleave", leave)
     }

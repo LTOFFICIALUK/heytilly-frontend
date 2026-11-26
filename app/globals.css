@@ -1,4 +1,4 @@
-/* HeyMia, direction B "The call". Design file: black stage, one accent, hardware-launch finish.
+/* HeyMia, direction B "The call". Design file: black stage, one accent (Lilac #B9A2FF), hardware-launch finish.
    Type: Funnel Display (display), Funnel Sans (text), Red Hat Mono (figures).
    Accent is used on the call screen and key actions only. Green marks a rise. */
 
@@ -27,7 +27,6 @@
   --body: "Funnel Sans", "Helvetica Neue", Arial, sans-serif;
   --mono: "Red Hat Mono", ui-monospace, Menlo, monospace;
 }
-html[data-cw="mint"] { --accent: #7EF0C2; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { background: var(--bg); color-scheme: dark; overscroll-behavior: none; -webkit-text-size-adjust: 100%; scroll-padding-top: var(--nav-h); }
@@ -82,7 +81,7 @@ ul { padding: 0; list-style: none; }
 .call { position: relative; margin-top: calc(-1 * var(--nav-h)); }
 .stage { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: hidden; background: #000; }
 .floor { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage > .device { --dh: max(112svh, 694px); position: absolute; height: var(--dh); top: -4%; left: calc(64% - var(--dh) * 0.652); }
+.stage > .device { --dh: min(max(112svh, 694px), 96vw); position: absolute; height: var(--dh); top: -4%; left: calc(64% - var(--dh) * 0.652); }
 /* Every render fades its floor reflection to nothing well inside its own box, so no reflection ever ends in a straight line. */
 .device { position: relative; display: block; max-width: none; --fade-a: calc((var(--base, 0.8) + 0.015) * 100%); --fade-b: calc((var(--base, 0.8) + (1 - var(--base, 0.8)) * 0.56) * 100%); -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-a), rgba(0, 0, 0, 0.42) calc((var(--fade-a) + var(--fade-b)) / 2), transparent var(--fade-b)); mask-image: linear-gradient(to bottom, #000 0, #000 var(--fade-a), rgba(0, 0, 0, 0.42) calc((var(--fade-a) + var(--fade-b)) / 2), transparent var(--fade-b)); }
 .device picture { display: contents; }
@@ -195,6 +194,8 @@ ul { padding: 0; list-style: none; }
 .cs-sms p { font-size: 15px; line-height: 1.4; }
 
 /* coin art */
+.coin.own { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24); background: #000; }
+.cs-note { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px; font-size: 13px; line-height: 1.35; color: #c3c3cb; }
 .coin { border-radius: 50%; object-fit: cover; flex: none; display: block; background: var(--s3); }
 .coin.none { display: inline-grid; place-items: center; font-family: var(--mono); font-weight: 600; color: var(--mute); }
 
@@ -335,6 +336,7 @@ ul { padding: 0; list-style: none; }
 .save-qr { width: 92px; height: 92px; display: block; border-radius: 8px; }
 .save-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 4px; }
 .save-acts .btn { height: 46px; padding: 0 18px; }
+.save-sent { font-size: 14px; color: var(--text); }
 .sheet .save { background: var(--s2); margin-top: 4px; }
 .save.in-panel { margin-top: 16px; background: var(--s2); }
 
@@ -378,10 +380,6 @@ ul { padding: 0; list-style: none; }
 .foot-links { display: flex; align-items: center; gap: 24px; margin-left: auto; font-size: 14px; }
 .foot-links a { display: inline-flex; align-items: center; gap: 7px; color: var(--mute); text-decoration: none; }
 .foot-links a:hover { color: var(--text); }
-.cw { display: flex; gap: 6px; }
-.cw button { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; }
-.cw button i { width: 14px; height: 14px; border-radius: 50%; display: block; }
-.cw button[aria-checked="true"] i { outline: 1.5px solid #fff; outline-offset: 4px; }
 
 /* ---------- forms and app pages ---------- */
 .field { width: 100%; height: 52px; padding: 0 16px; border-radius: 14px; border: 0; outline: 0; background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); font-size: 16px; font-weight: 500; }
@@ -607,6 +605,7 @@ ul { padding: 0; list-style: none; }
   .cs-reason-head b { font-size: 31px; }
   .cs-reason-head span { font-size: 21px; line-height: 1.2; }
   .cs-stats { display: none; }
+  .cs-note { display: none; }
   .cs-actions { margin-top: 14px; gap: 12px; }
   .cs-decline { width: 78px; height: 78px; border-radius: 24px; }
   .cs-decline svg { width: 30px; height: 30px; }
@@ -697,18 +696,19 @@ ul { padding: 0; list-style: none; }
   .save-screen { transform: scale(0.325); }
   .save-screen .cs { height: 585px; }
   .save h3 { font-size: 21px; }
-  .save-acts .btn { flex: 1 1 100%; }
+  .save-acts .btn { flex: 1 1 100%; white-space: normal; height: auto; min-height: 46px; padding: 10px 14px; text-align: center; }
+  .save-desk { grid-template-columns: 76px minmax(0, 1fr); }
+  .save-qr { width: 76px; height: 76px; }
+  .tabs { gap: 20px; }
   .row2 { grid-template-columns: minmax(0, 1fr); }
   .row2.quiet { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .panel { padding: 18px; }
   .foot-in { gap: 10px 20px; }
-  .cw button { width: 44px; height: 44px; }
   .icon-btn { width: 44px; height: 44px; }
   .foot-links a { min-height: 44px; }
   .link { min-height: 44px; }
   .tabs button { min-height: 48px; }
   .foot-brand { order: 1; }
-  .cw { order: 2; margin-left: auto; }
   .foot-links { order: 3; margin-left: 0; gap: 20px; flex: 1 1 100%; }
   .foot-ca { order: 4; flex: 1 1 100%; }
   .lost { grid-template-columns: minmax(0, 1fr); padding-bottom: 40px; }
@@ -768,6 +768,31 @@ ul { padding: 0; list-style: none; }
   .tl-pic { margin-left: -8px; }
   .tl-fig b { font-size: 26px; }
   .nav .btn.sm { padding: 0 12px; }
+}
+/* Tablets and narrow windows (600 to 899px): one column, with every phone held to a sensible size and centred. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .chapter, .chapter-hero { padding-left: var(--pad); padding-right: var(--pad); }
+  .chapter h1 { font-size: 60px; }
+  .chapter-hero .btn { flex: 0 1 220px; }
+  .ask-stage, .talk-stage, .closing-stage, .lost-stage { display: flex; justify-content: center; }
+  .ask-stage { max-height: 560px; }
+  .ask-stage .device { width: 540px; margin: -50px 0 0; flex: none; }
+  .talk-stage { max-height: 560px; }
+  .talk-stage .device { width: 640px; margin: -100px 0 0 10px; flex: none; }
+  .closing-stage { max-height: 560px; }
+  .closing-stage .device { width: 660px; margin: -40px 0 0 46px; flex: none; }
+  .lost-stage .device { width: 420px; margin: -40px 0 0; flex: none; }
+  .flow-phone { max-height: 380px; display: flex; justify-content: center; }
+  .flow-phone .device { width: 420px; margin: -30px 0 0; flex: none; }
+  .pad { max-width: 560px; }
+  .talk-act .btn, .lost .btn, .save-acts .btn { flex: 0 0 auto; }
+  .closing-copy { padding: 0 var(--pad) 56px; }
+  .row2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .dash-tier { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (min-width: 720px) and (max-width: 899px) {
+  .stacks { display: grid; }
+  .tier-list { display: none; }
 }
 @keyframes sheet-up { from { transform: translateY(40px); opacity: 0; } }
 
