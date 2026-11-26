@@ -56,18 +56,20 @@ const proxy = async (request: NextRequest, context: { params: Promise<{ path: st
   } catch {
     return away(path, request)
   }
-  if (response.status >= 502 && response.status <= 504) return away(path, request)
-
   const text = await response.text()
   let payload: Record<string, unknown> = {}
   try {
     payload = text ? (JSON.parse(text) as Record<string, unknown>) : {}
   } catch {
+    // a gateway page instead of the server's own JSON means the server is down
+    if (response.status >= 502 && response.status <= 504) return away(path, request)
     return new NextResponse(text, {
       status: response.status,
       headers: { "content-type": response.headers.get("content-type") ?? "text/plain" },
     })
   }
+
+  if (response.status >= 502 && response.status <= 504 && typeof payload.error !== "string") return away(path, request)
 
   // Signed-out reads come back as a quiet 200 so the browser console stays clean;
   // apiSend turns it back into ok: false, status 401 for the page.

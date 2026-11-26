@@ -24,7 +24,6 @@ const Talk = () => {
   const [phone, setPhone] = useState("")
   const [code, setCode] = useState("")
   const [via, setVia] = useState<"sms" | "call">("sms")
-  const [consent, setConsent] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [line, setLine] = useState<string | null>(null)
@@ -138,16 +137,13 @@ const Talk = () => {
             <CountrySelect countries={countries} value={iso} onChange={setIso} />
             <label className="lab" htmlFor="talk-phone">Mobile number</label>
             <input id="talk-phone" className="field" inputMode="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Your mobile number" />
-            <label className="check">
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-              <span>{CONSENT}</span>
-            </label>
-            <button className="btn block" type="button" disabled={busy || !phone.trim() || !consent} onClick={() => sendCode(callFirst ? "call" : "sms")}>
+            <button className="btn block" type="button" disabled={busy || !phone.trim()} onClick={() => sendCode(callFirst ? "call" : "sms")}>
               {callFirst ? "Call me with a code" : "Text me a code"}
             </button>
-            <button className="link" type="button" disabled={busy || !phone.trim() || !consent} onClick={() => sendCode(callFirst ? "sms" : "call")}>
+            <button className="link" type="button" disabled={busy || !phone.trim()} onClick={() => sendCode(callFirst ? "sms" : "call")}>
               {callFirst ? "Text me a code instead" : "Call me with a code instead"}
             </button>
+            <p className="muted small sheet-terms">{CONSENT.replace("I agree", "By continuing you agree")}</p>
           </>
         ) : null}
 
