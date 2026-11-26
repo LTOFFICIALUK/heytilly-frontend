@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { TIERS } from "../../config/brand"
+import TierStacks from "../../components/tier-stacks"
 import { apiSend } from "../../lib/api"
 import { signPhantomMessage, waitForPhantom } from "../../lib/phantom"
 import { compact } from "../../lib/fmt"
@@ -15,8 +15,10 @@ const Holders = () => {
   const [signedIn, setSignedIn] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
+  const [sample, setSample] = useState(false)
 
   useEffect(() => {
+    setSample(new URLSearchParams(window.location.search).get("review") === "sample")
     apiSend("tier", undefined, "GET").then((r) => {
       if (r.ok) {
         setSignedIn(true)
@@ -56,17 +58,8 @@ const Holders = () => {
         <h1>Hold more, hear from Mia more.</h1>
         <p className="lede">Everyone gets one alert a week. Hold the HeyMia coin and your allowance goes up on its own. Your balance is read from Phantom with a signed message. No transaction, nothing to claim.</p>
       </div>
-      <div className="ladder" role="list" aria-label="Holder tiers">
-        {TIERS.map((t) => (
-          <div key={t.name} role="listitem" className={current === t.name ? "rung on" : "rung"}>
-            <span className="rung-n num">{t.allowance.split(" ")[0]}<small>{t.allowance.includes("week") ? "a week" : "a day"}</small></span>
-            <b>{t.name}</b>
-            <span className="num rung-held">{t.held ? `${compact(t.held)} held` : "No coin needed"}</span>
-            <span className="rung-extra">{t.extra}</span>
-            {current === t.name ? <span className="rung-you">Your tier</span> : null}
-          </div>
-        ))}
-      </div>
+      {sample ? <p className="sample-bar" role="note"><b>Sample</b><span>Design review view. The highlighted tier is an example.</span><Link className="link" href="/holders">Leave sample</Link></p> : null}
+      <TierStacks current={sample ? "Plus" : current} />
       <div className="panel holders-panel">
         {!ready ? (
           <div className="skel line" />
@@ -77,7 +70,7 @@ const Holders = () => {
           </>
         ) : tier?.wallet ? (
           <>
-            <div><b>{current ?? "Free"} tier</b><p className="muted num">Holding {compact(tier.held ?? 0)}. {tier.remaining ?? 0} of {tier.limit ?? 0} alerts left this {tier.window ?? "week"}.</p></div>
+            <div><b>{current ?? "Free"} tier</b><p className="muted num">Holding {compact(tier.held ?? 0)}. {tier.remaining ?? 0} of {tier.limit ?? 0} alerts left {tier.window === "day" ? "today" : `this ${tier.window ?? "week"}`}.</p></div>
             <Link className="btn" href="/app">Set an alert</Link>
           </>
         ) : (

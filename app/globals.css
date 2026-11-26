@@ -481,16 +481,7 @@ ul { padding: 0; list-style: none; }
 /* holders */
 .holders { width: 100%; max-width: calc(1040px + 2 * var(--pad)); margin: 0 auto; padding: clamp(28px, 5vw, 64px) var(--pad) 72px; display: flex; flex-direction: column; gap: 36px; }
 .holders-head { display: flex; flex-direction: column; gap: 16px; }
-.ladder { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.rung { display: flex; flex-direction: column; gap: 4px; padding: 20px 18px 22px; border-left: 1px solid var(--line); }
-.rung:first-child { border-left: 0; }
-.rung-n { display: flex; align-items: baseline; gap: 8px; font-size: clamp(40px, 4.6vw, 64px); font-weight: 500; line-height: 1; letter-spacing: -0.06em; margin-bottom: 26px; }
-.rung-n small { font-family: var(--body); font-size: 14px; font-weight: 400; letter-spacing: 0; color: var(--mute); }
-.rung.on .rung-n { color: var(--accent); }
-.rung b { font-family: var(--display); font-size: 24px; font-weight: 600; letter-spacing: -0.02em; }
-.rung-held { font-size: 13px; color: var(--mute); }
-.rung-extra { font-size: 14px; color: var(--mute); }
-.rung-you { margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--accent); }
+.holders .tiers { margin: 12px 0 0; }
 .holders-panel { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
 .holders-panel > .btn { margin-top: 0; }
 .holders-panel b { font-size: 18px; }
@@ -656,11 +647,6 @@ ul { padding: 0; list-style: none; }
   .flow-phone .device { width: 90%; margin: -6% 5% 0; }
   .flow-phone figcaption { display: none; }
   .tierbox { display: none; }
-  .ladder { grid-template-columns: 1fr; border-bottom: 0; }
-  .rung { display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; padding: 16px 4px; border-left: 0; border-bottom: 1px solid var(--line); }
-  .rung-n { grid-row: span 2; margin: 0; font-size: 34px; order: 2; justify-content: flex-end; }
-  .rung b { order: 1; }
-  .rung-held, .rung-extra { order: 3; }
   .alert-row, .example .alert-row { grid-template-columns: 44px minmax(0, 1fr) auto; gap: 10px 14px; padding: 16px 2px; }
   .alert-level { text-align: right; align-items: flex-end; }
   .alert-track { grid-column: 1 / -1; }

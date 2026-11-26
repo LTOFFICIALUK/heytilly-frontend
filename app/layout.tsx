@@ -6,7 +6,7 @@ import TabBar from "../components/tabbar"
 import Talk from "../components/talk"
 import "./globals.css"
 
-const image = "/og-heymia-the-call-1200x630.png"
+const image = "/og-heymia-mia-calls-1200x630.png"
 const title = "HeyMia. Your coin hits the level, Mia calls you."
 
 export const metadata: Metadata = {
