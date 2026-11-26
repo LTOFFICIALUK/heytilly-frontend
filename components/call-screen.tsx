@@ -54,7 +54,7 @@ const CallScreen = ({ mode, coin, reason, stats, turns = [], set, stamp, idleLin
   const speaking = live && turns.length ? turns[turns.length - 1].role : null
 
   return (
-    <div className={`cs cs-${mode}`}>
+    <div className={`cs is-${mode}`}>
       <div className="cs-top">
         <span className="cs-clock">{clock}</span>
         <span className="cs-brand"><Wordmark height={10} /></span>

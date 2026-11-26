@@ -49,7 +49,6 @@ const Holders = () => {
   }
 
   const current = tier?.tier?.name
-  const top = TIERS[TIERS.length - 1].held
 
   return (
     <div className="holders">
@@ -60,10 +59,9 @@ const Holders = () => {
       <div className="ladder" role="list" aria-label="Holder tiers">
         {TIERS.map((t) => (
           <div key={t.name} role="listitem" className={current === t.name ? "rung on" : "rung"}>
-            <div className="rung-bar" aria-hidden="true"><i style={{ height: `${12 + (Math.log10(t.held + 1) / Math.log10(top + 1)) * 88}%` }} /></div>
+            <span className="rung-n num">{t.allowance.split(" ")[0]}<small>{t.allowance.includes("week") ? "a week" : "a day"}</small></span>
             <b>{t.name}</b>
             <span className="num rung-held">{t.held ? `${compact(t.held)} held` : "No coin needed"}</span>
-            <span className="rung-allow">{t.allowance}</span>
             <span className="rung-extra">{t.extra}</span>
             {current === t.name ? <span className="rung-you">Your tier</span> : null}
           </div>

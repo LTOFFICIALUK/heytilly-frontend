@@ -25,7 +25,7 @@ const SHIFT = { far: 10, mid: 26, near: 58 }
 
 const Tokens = ({ coins }: { coins: HotCoin[] }) => {
   const ref = useRef<HTMLDivElement>(null)
-  const list = useMemo(() => SLOTS.map((slot, i) => ({ slot, coin: coins[i + 1] })).filter((t) => t.coin), [coins])
+  const list = useMemo(() => SLOTS.map((slot, i) => ({ slot, coin: coins[i] })).filter((t) => t.coin), [coins])
 
   useEffect(() => {
     const el = ref.current

@@ -92,6 +92,16 @@ const Landing = () => {
   }, [example, quick])
 
   const [ask, setAsk] = useState(0)
+  // floating tokens: skip the example coin and look-alikes (same first word in the name)
+  const floaters = useMemo(() => {
+    const seen = new Set<string>()
+    return coins.filter((c) => {
+      const key = c.name.trim().toLowerCase().split(/\s+/)[0]
+      if (c.ca === exampleCa || seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+  }, [coins, exampleCa])
   const board = coins.slice(0, 7)
 
   const stats = example && call
@@ -107,7 +117,7 @@ const Landing = () => {
       mode={!example ? "idle" : active === 0 ? "ringing" : "live"}
       idleLine={ready ? "Live prices are loading." : "Connecting to live prices."}
       coin={example}
-      reason={call ? `Past your ${call.levelLabel} market cap level` : ""}
+      reason={call ? `Past your ${call.levelLabel} level` : ""}
       stats={stats}
       turns={turns}
       set={active >= 4 && example && call ? { title: "New alert set", line: `$${example.ticker} at ${call.nextLabel} market cap. Mia calls.` } : null}
@@ -121,7 +131,7 @@ const Landing = () => {
       <section className="call" id="call" aria-label="How a call from Mia goes">
         <div className="stage">
           <Floor shot="hero" ringing={active === 0 && Boolean(example)} target=".device" />
-          <Tokens coins={coins} />
+          <Tokens coins={floaters} />
           <Device shot="hero" priority mirror={screen(false)}>{screen(true)}</Device>
         </div>
         <div className="chapters">
@@ -259,7 +269,7 @@ const Landing = () => {
       <section className="closing">
         <div className="closing-stage">
           <Device shot="close">
-            <CallScreen mode={example ? "ringing" : "idle"} idleLine="Live prices are loading." coin={example} reason={call ? `Past your ${call.levelLabel} market cap level` : ""} stats={stats} />
+            <CallScreen mode={example ? "ringing" : "idle"} idleLine="Live prices are loading." coin={example} reason={call ? `Past your ${call.levelLabel} level` : ""} stats={stats} />
           </Device>
         </div>
         <div className="closing-copy">
