@@ -113,16 +113,17 @@ ul { padding: 0; list-style: none; }
 .chapter h1 { font-family: var(--display); font-weight: 600; font-size: clamp(44px, 5.7vw, 94px); line-height: 0.96; letter-spacing: -0.04em; white-space: nowrap; }
 .chapter h2, .band h2, .closing h2 { font-family: var(--display); font-weight: 600; font-size: clamp(32px, 3.9vw, 60px); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance; }
 .lede { font-size: clamp(17px, 1.35vw, 20px); line-height: 1.5; color: var(--mute); max-width: 31em; text-wrap: pretty; }
+.chapter-hero { width: min(56vw, 860px); }
 .chapter-hero .lede { max-width: 25em; }
 .hero-note { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--faint); }
 .chain { display: block; }
-.chapter:not(.chapter-hero) { opacity: 0.3; transition: opacity 0.35s ease; }
+.chapter:not(.chapter-hero) { opacity: 0.8; transition: opacity 0.35s ease; }
 .chapter.on { opacity: 1; }
 .said { display: flex; flex-direction: column; gap: 12px; max-width: 30em; padding-top: 6px; }
 .said p { display: grid; grid-template-columns: 44px 1fr; gap: 10px; font-size: 18px; line-height: 1.45; color: var(--text); }
-.said p span { font-family: var(--mono); font-size: 12px; line-height: 26px; color: var(--faint); }
+.said p span { font-family: var(--mono); font-size: 12px; line-height: 26px; color: var(--mute); }
 .said p.you { color: var(--mute); }
-.stamp { font-size: 13px; color: var(--faint); max-width: 34em; }
+.stamp { font-size: 13px; color: var(--mute); max-width: 34em; text-wrap: pretty; }
 
 /* ---------- call screen (designed at 320 x 698, projected onto the render) ---------- */
 .cs { position: relative; width: 320px; height: 698px; padding: 16px 22px 26px; display: flex; flex-direction: column; color: #fff; font-family: var(--body); }
@@ -189,7 +190,7 @@ ul { padding: 0; list-style: none; }
 .alert-grid { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
 
 /* quick set */
-.qs { display: flex; flex-direction: column; gap: 14px; padding: 22px; border-radius: 22px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); }
+.qs { display: flex; flex-direction: column; gap: 16px; }
 .qs-row { position: relative; display: flex; flex-direction: column; gap: 7px; }
 .qs-k, .lab { font-size: 13px; font-weight: 500; color: var(--mute); }
 .qs-box { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px; border-radius: 14px; background: var(--s2); box-shadow: inset 0 0 0 1px var(--line); }
@@ -260,7 +261,7 @@ ul { padding: 0; list-style: none; }
 /* closing */
 .closing { position: relative; margin-top: clamp(40px, 5vw, 80px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; overflow: hidden; }
 .closing-stage { min-width: 0; }
-.closing-stage .device { width: 96%; margin: -5% 0 -7% -2%; }
+.closing-stage .device { width: 96%; margin: -13% 0 -7% -2%; }
 .closing-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding-right: var(--pad); }
 .closing h2 { font-size: clamp(44px, 6vw, 96px); letter-spacing: -0.045em; line-height: 0.96; }
 
@@ -418,7 +419,7 @@ ul { padding: 0; list-style: none; }
 .holders-panel b { font-size: 18px; }
 .holders-panel .err { width: 100%; margin-top: 0; }
 
-.prose { width: 100%; max-width: calc(680px + 2 * var(--pad)); margin: 0 auto; padding: clamp(28px, 5vw, 64px) var(--pad) 72px; display: flex; flex-direction: column; gap: 18px; }
+.prose { width: 100%; max-width: calc(580px + 2 * var(--pad)); margin: 0 auto; padding: clamp(28px, 5vw, 64px) var(--pad) 72px; display: flex; flex-direction: column; gap: 18px; }
 .prose p { color: var(--mute); font-size: 17px; line-height: 1.6; }
 .prose h1 { margin-bottom: 8px; }
 
@@ -465,7 +466,8 @@ ul { padding: 0; list-style: none; }
   .tok-phone { display: block; scale: 0.5; }
   .tok-tag { display: none; }
   .chapters { margin-top: 0; }
-  .chapter { width: auto; min-height: 0; padding: 14px 20px 20px; gap: 14px; justify-content: flex-start; }
+  .chapter, .chapter-hero { width: auto; }
+  .chapter { min-height: 0; padding: 14px 20px 20px; gap: 14px; justify-content: flex-start; }
   .chapter:not(.chapter-hero) { min-height: calc(55svh - var(--nav-h) - 62px); padding-top: 40px; padding-bottom: 40px; justify-content: center; }
   .chapter:last-child { min-height: 60svh; }
   .chapter h1 { font-size: clamp(38px, 11.4vw, 56px); }
