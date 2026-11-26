@@ -92,16 +92,8 @@ const Landing = () => {
   }, [example, quick])
 
   const [ask, setAsk] = useState(0)
-  // floating tokens: skip the example coin and look-alikes (same first word in the name)
-  const floaters = useMemo(() => {
-    const seen = new Set<string>()
-    return coins.filter((c) => {
-      const key = c.name.trim().toLowerCase().split(/\s+/)[0]
-      if (c.ca === exampleCa || seen.has(key)) return false
-      seen.add(key)
-      return true
-    })
-  }, [coins, exampleCa])
+  // floating tokens: everything but the example coin (the hot list is already de-duplicated)
+  const floaters = useMemo(() => coins.filter((c) => c.ca !== exampleCa), [coins, exampleCa])
   const board = coins.slice(0, 7)
 
   const stats = example && call
@@ -184,7 +176,7 @@ const Landing = () => {
                       <CoinImg coin={c} size={36} />
                       <span className="board-name"><b>${c.ticker}</b><small>{c.name}</small></span>
                       <span className="board-cap num">{usd(c.marketCap)}</span>
-                      <span className={`board-move num${c.change1h != null && c.change1h > 0 ? " up" : ""}`}>{c.change1h != null ? pct(c.change1h) : ""}</span>
+                      <span className="board-move num up">{c.change1h != null && c.change1h > 0 ? `${pct(c.change1h)} 1h` : c.change24h != null && c.change24h > 0 ? `${pct(c.change24h)} 24h` : ""}</span>
                       <span className="board-vol num">{usd(c.volume24h)}<small>24h vol</small></span>
                     </button>
                   </li>

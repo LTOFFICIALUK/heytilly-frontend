@@ -14,6 +14,8 @@ export type DexCoin = {
   volume24h: number | null
 }
 
+import { varied } from "./variety"
+
 const BASE = "https://api.dexscreener.com"
 const BLOCKED = /fuck|shit|cunt|nigg|fag|rape|porn|nazi|hitler|cancer|rug|scam|retard|kill|dead/i
 
@@ -75,9 +77,11 @@ export const dexHot = async () => {
   if (!response.ok) throw new Error(`dexscreener_${response.status}`)
   const pairs = (await response.json()) as Pair[]
   const best = bestByCoin((Array.isArray(pairs) ? pairs : []).map((p) => ({ ...p, chainId: "solana" })))
-  const coins = picked
-    .map((ca) => best.get(ca))
-    .filter((coin): coin is DexCoin & { liquidity: number } => Boolean(coin && coin.marketCap && coin.liquidity > 5_000 && !BLOCKED.test(`${coin.ticker} ${coin.name}`)))
+  const coins = varied(
+    picked
+      .map((ca) => best.get(ca))
+      .filter((coin): coin is DexCoin & { liquidity: number } => Boolean(coin && coin.marketCap && coin.liquidity > 5_000 && !BLOCKED.test(`${coin.ticker} ${coin.name}`))),
+  )
     .slice(0, 16)
     .map(({ liquidity: _liquidity, ...coin }) => coin)
   cache = { at: Date.now(), coins }

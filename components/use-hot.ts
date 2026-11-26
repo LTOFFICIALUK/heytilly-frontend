@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { varied } from "../lib/variety"
 
 export type HotCoin = {
   ca: string
@@ -26,7 +27,7 @@ export const useHot = (every = 30000) => {
         const body = (await response.json()) as { coins?: HotCoin[]; at?: string }
         if (stop) return
         if (Array.isArray(body.coins) && body.coins.length) {
-          setCoins(body.coins)
+          setCoins(varied(body.coins))
           setAt(body.at ?? "")
         }
       } catch {

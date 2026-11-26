@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server"
 import { dexHot, dexSearch } from "../../../lib/dex"
+import { varied } from "../../../lib/variety"
 
 export const dynamic = "force-dynamic"
 
@@ -76,6 +77,9 @@ const proxy = async (request: NextRequest, context: { params: Promise<{ path: st
   if (request.method === "GET" && response.status === 401) {
     return NextResponse.json({ ...payload, signedOut: true }, { status: 200 })
   }
+
+  // the hot list never shows two coins that read as the same thing
+  if (path.join("/") === "hot" && Array.isArray(payload.coins)) payload.coins = varied(payload.coins as Parameters<typeof varied>[0])
 
   const issued = typeof payload.token === "string" ? payload.token : ""
   if (issued) delete payload.token
