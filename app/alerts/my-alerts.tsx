@@ -10,6 +10,8 @@ import { CoinImg, coinSrc } from "../../components/coin"
 import { useGoodCoins } from "../../components/coin-check"
 import TimePick from "../../components/time-pick"
 import { sampleData } from "./sample"
+import MinutesGauge from "../../components/minutes-gauge"
+import { minutesFrom } from "../../lib/tier"
 import { TalkButton } from "../../components/talk"
 
 type AlertRow = {
@@ -275,13 +277,22 @@ const MyAlerts = () => {
       </div>
 
       <div className="dash-tier">
-        <span><b>{tier?.tier?.name ?? "Free"}</b> {tier?.tier?.allowanceLabel ?? "1 alert a week"}</span>
-        <span className="num">{tier?.remaining ?? 0} of {tier?.limit ?? 0} left {tier?.window === "day" ? "today" : `this ${tier?.window ?? "week"}`}</span>
-        {tier?.wallet ? (
-          <span className="num">Holding {compact(tier.held ?? 0)}</span>
-        ) : (
-          <button className="link" type="button" disabled={busy} onClick={linkPhantom}><img src="/phantom.svg" alt="" width={16} height={16} /> Link Phantom for more alerts</button>
-        )}
+        <div className="dash-allow">
+          <span className="mins-k"><b>{tier?.tier?.name ?? "Free"}</b> tier alerts</span>
+          <b className="num">{tier?.remaining ?? 0} <small>of {tier?.limit ?? 0} left {tier?.window === "day" ? "today" : `this ${tier?.window ?? "week"}`}</small></b>
+          <div className="allow-pips" role="img" aria-label={`${tier?.remaining ?? 0} of ${tier?.limit ?? 0} alerts left`}>
+            {Array.from({ length: Math.min(24, Math.max(1, tier?.limit ?? 1)) }, (_, i) => <i key={i} className={i < Math.round(((tier?.remaining ?? 0) / Math.max(1, tier?.limit ?? 1)) * Math.min(24, Math.max(1, tier?.limit ?? 1))) ? "on" : ""} />)}
+          </div>
+        </div>
+        <MinutesGauge m={minutesFrom(tier)} />
+        <div className="dash-hold">
+          {tier?.wallet ? (
+            <span className="num">Holding {compact(tier.held ?? 0)}</span>
+          ) : (
+            <button className="link" type="button" disabled={busy} onClick={linkPhantom}><img src="/phantom.svg" alt="" width={16} height={16} /> Link Phantom for more alerts and talk time</button>
+          )}
+          <Link className="link" href="/holders">See the tiers</Link>
+        </div>
       </div>
 
       <div className="tabs" role="tablist">

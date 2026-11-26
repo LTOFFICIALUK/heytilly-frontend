@@ -10,7 +10,7 @@ const KEYS = [
   { label: "Coins", q: "Which coins can you watch?", a: "Any Solana coin with a live pair on DexScreener. Search by ticker or name, or paste the contract address." },
   { label: "Questions", q: "What can I ask you?", a: "Anything about the coin's numbers: market cap, price, volume and how it has moved. You can also set a new alert or switch to texts, just by saying it." },
   { label: "Advice", q: "Do you give financial advice?", a: "I read you the numbers and keep you company on the chart. What you do with them is always your call." },
-  { label: "Cost", q: "What does it cost?", a: "One alert a week is free, with no wallet needed. Holders get more alerts. Linking Phantom is a signed message, never a transaction." },
+  { label: "Cost", q: "What does it cost?", a: "One alert and five minutes of talk time a week are free, with no wallet needed. Holders get more of both, every day, up to a hundred alerts and two hours with me. Linking Phantom is a signed message, never a transaction." },
   { label: "Stop", q: "How do I stop the calls?", a: "Press 9 during a call, reply STOP to a text, or use Stop everything in your settings. It takes effect straight away." },
 ]
 

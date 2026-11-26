@@ -268,7 +268,7 @@ const Landing = () => {
       <section className="band tiers-band" id="holders">
         <div className="band-head">
           <h2>Hold more, hear from Mia more.</h2>
-          <p className="lede">Everyone starts with one alert a week. Holders get a bigger allowance, read from Phantom with a signed message.</p>
+          <p className="lede">Everyone starts with one alert and five minutes with Mia a week. Holders get a bigger allowance of alerts and talk time, read from Phantom with a signed message.</p>
         </div>
         <TierStacks />
         <Link className="tlink" href="/holders">See your tier</Link>

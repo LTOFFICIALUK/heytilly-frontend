@@ -128,23 +128,24 @@ const Floor = ({ shot, ringing, target }: { shot: ShotName; ringing: boolean; ta
       }
       // Above the horizon there is no floor to lift, so the air answers instead:
       // rings of the same fine points travel out from exactly where the cursor is, like a ringtone.
-      if (cursor && cursor.y <= horizon + 2) {
+      // They fade out over the first band of floor, where the points are still too faint to show a lift.
+      const air = cursor ? Math.max(0, Math.min(1, 1 - (cursor.y - horizon - Hh * 0.05) / (Hh * 0.1))) : 0
+      if (cursor && air > 0.01) {
         const N = 3
         for (let k = 0; k < N; k++) {
           const ph = still ? (k + 1) / (N + 1) : (t * 0.45 + k / N) % 1
           const rad = 10 + ph * 74
           const fade = Math.sin(ph * Math.PI)
           const count = Math.max(10, Math.round(rad * 0.62))
-          ctx.fillStyle = `rgba(${ar},${ag},${ab},${0.85 * fade})`
+          ctx.fillStyle = `rgba(${ar},${ag},${ab},${0.85 * fade * air})`
           for (let j = 0; j < count; j++) {
             const ang = (j / count) * 6.2832 + k * 0.4
             const px = cursor.x + Math.cos(ang) * rad
             const py = cursor.y + Math.sin(ang) * rad * 0.94
-            if (py > horizon + 2) continue
             ctx.fillRect(px - 0.8, py - 0.8, 1.6, 1.6)
           }
         }
-        ctx.fillStyle = `rgba(${ar},${ag},${ab},0.95)`
+        ctx.fillStyle = `rgba(${ar},${ag},${ab},${0.95 * air})`
         ctx.beginPath()
         ctx.arc(cursor.x, cursor.y, 1.8, 0, 6.2832)
         ctx.fill()

@@ -2,7 +2,9 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
+import MinutesGauge from "../../components/minutes-gauge"
 import TierStacks from "../../components/tier-stacks"
+import { minutesFrom, tiersFrom } from "../../lib/tier"
 import { apiSend } from "../../lib/api"
 import { signPhantomMessage, waitForPhantom } from "../../lib/phantom"
 import { compact } from "../../lib/fmt"
@@ -56,10 +58,10 @@ const Holders = () => {
     <div className="holders">
       <div className="holders-head">
         <h1>Hold more, hear from Mia more.</h1>
-        <p className="lede">Everyone gets one alert a week. Hold the HeyMia coin and your allowance goes up on its own. Your balance is read from Phantom with a signed message. No transaction, nothing to claim.</p>
+        <p className="lede">Everyone gets one alert and five minutes with Mia a week. Hold the HeyMia coin and your alerts and talk time go up on their own. Your balance is read from Phantom with a signed message. No transaction, nothing to claim.</p>
       </div>
       {sample ? <p className="sample-bar" role="note"><b>Sample</b><span>Design review view. The highlighted tier is an example.</span><Link className="link" href="/holders">Leave sample</Link></p> : null}
-      <TierStacks current={sample ? "Plus" : current} />
+      <TierStacks current={sample ? "Plus" : current} tiers={tiersFrom(tier)} />
       <div className="panel holders-panel">
         {!ready ? (
           <div className="skel line" />
@@ -71,6 +73,7 @@ const Holders = () => {
         ) : tier?.wallet ? (
           <>
             <div><b>{current ?? "Free"} tier</b><p className="muted num">Holding {compact(tier.held ?? 0)}. {tier.remaining ?? 0} of {tier.limit ?? 0} alerts left {tier.window === "day" ? "today" : `this ${tier.window ?? "week"}`}.</p></div>
+            <MinutesGauge m={minutesFrom(tier)} compact />
             <Link className="btn" href="/app">Set an alert</Link>
           </>
         ) : (

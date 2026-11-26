@@ -25,7 +25,7 @@ export const sampleData = (hot: ScriptCoin[]) => {
     alerts,
     calls: [{ id: "c1", alertId: "s4", status: "completed", answered: true, createdAt: ago(42) }],
     texts: [{ id: "t1", alertId: "s2", status: "delivered", createdAt: ago(2900) }],
-    tier: { tier: { name: "Holder", allowanceLabel: "2 alerts a day" }, held: 250_000, remaining: 1, limit: 2, window: "day", wallet: "sample" },
+    tier: { tier: { name: "Holder", allowanceLabel: "2 alerts a day", minutes: 10, minutesPer: "day" }, held: 250_000, remaining: 1, limit: 2, window: "day", wallet: "sample", minutesLeft: 7, minutesUsed: 3, minutesResetAt: new Date(new Date(now + 86_400_000).setHours(0, 0, 0, 0)).toISOString() },
     mia,
   }
 }

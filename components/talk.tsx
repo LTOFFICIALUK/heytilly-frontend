@@ -5,6 +5,8 @@ import { CONSENT_YOU } from "../config/brand"
 import { apiSend } from "../lib/api"
 import CountrySelect, { type Country } from "./country-select"
 import { Mark } from "./marks"
+import MinutesGauge from "./minutes-gauge"
+import { minutesFrom, refillWord, type Minutes } from "../lib/tier"
 
 // "Call me now": phone, code, then Mia rings you for a free-form chat (POST /talk).
 // One sheet for the whole site. Open it with openTalk().
@@ -27,6 +29,8 @@ const Talk = () => {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [line, setLine] = useState<string | null>(null)
+  const [mins, setMins] = useState<Minutes | null>(null)
+  const [sample, setSample] = useState(false)
   const sheet = useRef<HTMLDivElement>(null)
 
   const close = useCallback(() => {
@@ -37,6 +41,13 @@ const Talk = () => {
   const start = useCallback(async () => {
     setOpen(true)
     setError("")
+    // Design review only: ?review=sample or ?review=spent shows the signed-in sheet with labelled sample talk time.
+    const review = new URLSearchParams(window.location.search).get("review")
+    if (review === "sample" || review === "spent") {
+      setSample(true)
+      setMins({ total: 10, per: "day", left: review === "spent" ? 0 : 7, used: review === "spent" ? 10 : 3, resetAt: new Date(new Date(Date.now() + 86_400_000).setHours(0, 0, 0, 0)).toISOString() })
+      return setStep("ready")
+    }
     setStep("check")
     const [tier, status, list] = await Promise.all([apiSend("tier", undefined, "GET"), apiSend("status", undefined, "GET"), apiSend("countries", undefined, "GET")])
     if (typeof status.payload.lineNumber === "string") setLine(status.payload.lineNumber)
@@ -45,6 +56,7 @@ const Talk = () => {
       const seen = new Set<string>()
       setCountries((rows as Country[]).filter((c) => (seen.has(c.iso) ? false : (seen.add(c.iso), true))))
     }
+    setMins(tier.ok ? minutesFrom(tier.payload) : null)
     setStep(tier.ok ? "ready" : "phone")
   }, [])
 
@@ -66,6 +78,7 @@ const Talk = () => {
   const callFirst = !countries.find((c) => c.iso === iso)?.local
 
   const ring = async () => {
+    if (sample) return setError("Sample view. No call was placed.")
     setBusy(true)
     setError("")
     const r = await apiSend("talk", {})
@@ -97,6 +110,10 @@ const Talk = () => {
       return setError(r.error || "That code didn't match. Try it once more.")
     }
     setBusy(false)
+    const tier = await apiSend("tier", undefined, "GET")
+    const m = tier.ok ? minutesFrom(tier.payload) : null
+    setMins(m)
+    if (m && m.left != null && m.left <= 0) return setStep("ready")
     await ring()
   }
 
@@ -110,7 +127,8 @@ const Talk = () => {
     ready: ["Ready when you are.", "Mia will ring the number you checked. Pick up and say hi."],
     ringing: ["Mia is calling you.", "Pick up and talk. Ask her about any Solana coin, or tell her a level to watch."],
   }
-  const [title, help] = heads[step]
+  const spent = Boolean(mins && mins.left != null && mins.left <= 0)
+  const [title, help] = step === "ready" && spent && mins ? ["You and Mia have talked it all through.", `Your talk time refills ${refillWord(mins.resetAt, mins.per)}. Your alerts still call you as normal.`] : heads[step]
 
   return (
     <div className="sheet-wrap" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && close()}>
@@ -126,6 +144,7 @@ const Talk = () => {
             {[0, 1, 2].map((i) => <span key={i} className={i <= at ? "on" : ""} />)}
           </div>
         ) : null}
+        {sample ? <p className="sample-bar" role="note"><b>Sample</b><span>Design review view. The talk time shown is an example.</span></p> : null}
         <h2 id="talk-title">{title}</h2>
         <p className="muted">{help}</p>
 
@@ -143,6 +162,7 @@ const Talk = () => {
             <button className="link" type="button" disabled={busy || !phone.trim()} onClick={() => sendCode(callFirst ? "sms" : "call")}>
               {callFirst ? "Text me a code instead" : "Call me with a code instead"}
             </button>
+            <p className="muted small sheet-free">Five minutes with Mia a week are free. Holders get up to two hours a day.</p>
             <p className="muted small sheet-terms">{CONSENT_YOU}</p>
           </>
         ) : null}
@@ -157,7 +177,14 @@ const Talk = () => {
         ) : null}
 
         {step === "ready" ? (
-          <button className="btn block" type="button" disabled={busy} onClick={ring}>{busy ? "Calling" : "Call me now"}</button>
+          <>
+            {mins ? <MinutesGauge m={mins} /> : null}
+            {spent && mins ? (
+              <a className="btn ghost block" href="/holders">See how holders get more time</a>
+            ) : (
+              <button className="btn block" type="button" disabled={busy} onClick={ring}>{busy ? "Calling" : "Call me now"}</button>
+            )}
+          </>
         ) : null}
 
         {step === "ringing" ? (
