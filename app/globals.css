@@ -191,6 +191,9 @@ ul { padding: 0; list-style: none; }
 /* ---------- bands ---------- */
 .band { width: 100%; max-width: calc(var(--wide) + 2 * var(--pad)); margin: 0 auto; padding: clamp(72px, 10vw, 150px) var(--pad) 0; }
 .band-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 24px 64px; align-items: end; margin-bottom: clamp(32px, 4vw, 56px); }
+/* On desktop the alert lede sat alone on the right, away from the form, so it only shows once the section stacks. */
+.alert-band .band-head { grid-template-columns: minmax(0, 1fr); }
+.alert-band .band-head .lede { display: none; }
 .alert-grid { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
 
 /* quick set */
@@ -529,6 +532,7 @@ ul { padding: 0; list-style: none; }
   .chapter-hero .btn { flex: 1; padding: 0 12px; }
   .said p { font-size: 16px; }
 
+  .alert-band .band-head .lede { display: block; }
   .band-head, .alert-grid, .ask-grid, .faq-band, .closing, .flow { grid-template-columns: minmax(0, 1fr); }
   .board-rows button { grid-template-columns: 36px minmax(0, 1fr) auto auto; gap: 12px; padding: 13px 4px; }
   .board-vol { display: none; }
