@@ -43,6 +43,14 @@ const proxy = async (request: NextRequest, context: { params: Promise<{ path: st
   if (token) headers.set("authorization", `Bearer ${token}`)
   const forwarded = request.headers.get("x-forwarded-for")
   if (forwarded) headers.set("x-forwarded-for", forwarded)
+  // The server only believes the visitor's address when this proxy proves itself with the shared secret.
+  // Vercel sets x-real-ip / x-vercel-forwarded-for itself, so a visitor cannot spoof them.
+  const secret = process.env.SITE_PROXY_SECRET
+  const visitor = (request.headers.get("x-real-ip") || request.headers.get("x-vercel-forwarded-for") || forwarded || "").split(",")[0]?.trim()
+  if (secret && visitor) {
+    headers.set("x-heymia-proxy", secret)
+    headers.set("x-heymia-client-ip", visitor)
+  }
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD"
   let response: Response
