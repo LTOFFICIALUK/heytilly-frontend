@@ -1,4 +1,4 @@
-import { clearedLevel, nextLevel, pct, price, spoken, spokenPct, usd } from "./fmt"
+import { clearedLevel, nextLevel, pct, spoken, spokenPct, usd } from "./fmt"
 
 export type Turn = { role: "mia" | "you"; text: string }
 export type ScriptCoin = {
@@ -20,7 +20,7 @@ export const buildCall = (coin: ScriptCoin) => {
   const t = `$${coin.ticker}`
   const up1h = coin.change1h != null && coin.change1h >= 0.5
   const up24h = coin.change24h != null && coin.change24h >= 0.5
-  const move = up1h ? ` And it's up ${spokenPct(coin.change1h)} this hour.` : up24h ? ` And it's up ${spokenPct(coin.change24h)} on the day.` : ` The price is ${price(coin.priceUsd)}.`
+  const move = up1h ? ` And it's up ${spokenPct(coin.change1h)} this hour.` : up24h ? ` And it's up ${spokenPct(coin.change24h)} on the day.` : ""
   const chapters: Turn[][] = [
     [],
     [
@@ -53,7 +53,7 @@ export const buildAsks = (coin: ScriptCoin): { q: string; a: string; reads: stri
   const next = nextLevel(coin.marketCap)
   const out: { q: string; a: string; reads: string }[] = [
     { q: "What's the market cap now?", a: `${t} is at ${spoken(coin.marketCap)} right now.`, reads: "Market cap" },
-    { q: "What's the price?", a: `One ${t} is ${price(coin.priceUsd)}.`, reads: "Price" },
+    { q: "What level did it just clear?", a: `${t} went past ${spoken(clearedLevel(coin.marketCap))} market cap. It's at ${spoken(coin.marketCap)} now.`, reads: "Your level" },
   ]
   if (coin.volume24h) out.push({ q: "How much has traded today?", a: `${cap(spoken(coin.volume24h))} dollars in the last twenty four hours.`, reads: "24h volume" })
   if (coin.change1h != null && coin.change1h >= 0.5) out.push({ q: "How's the last hour been?", a: `It's up ${spokenPct(coin.change1h)} this hour.`, reads: "1h change" })

@@ -29,6 +29,7 @@ const CHAPTERS = [
 const useChapter = (count: number) => {
   const refs = useRef<(HTMLElement | null)[]>([])
   const [active, setActive] = useState(0)
+  const [moved, setMoved] = useState(false)
   useEffect(() => {
     let raf = 0
     const read = () => {
@@ -39,6 +40,7 @@ const useChapter = (count: number) => {
         if (el && el.getBoundingClientRect().top < line) next = i
       })
       setActive(Math.min(count - 1, next))
+      setMoved(window.scrollY > 40)
     }
     const on = () => {
       if (!raf) raf = requestAnimationFrame(read)
@@ -52,7 +54,7 @@ const useChapter = (count: number) => {
       cancelAnimationFrame(raf)
     }
   }, [count])
-  return { refs, active }
+  return { refs, active, moved }
 }
 
 const srcOf = (c: HotCoin) => coinSrc(c)
@@ -70,7 +72,7 @@ const Landing = () => {
   const asks = useMemo(() => (example ? buildAsks(example) : []), [example])
   const stamp = at ? `Example call. DexScreener prices at ${clock(at)}.` : ""
 
-  const { refs, active } = useChapter(CHAPTERS.length)
+  const { refs, active, moved } = useChapter(CHAPTERS.length)
   const turns = useMemo(() => {
     if (!call) return [] as Turn[]
     return call.chapters.slice(0, active + 1).flat()
@@ -125,7 +127,7 @@ const Landing = () => {
       <section className="call" id="call" aria-label="How a call from Mia goes">
         <div className="stage">
           <Floor shot="hero" ringing={active === 0 && Boolean(example)} target=".device" />
-          <Tokens coins={floaters} />
+          <Tokens coins={floaters} clear={moved} />
           <Device shot="hero" priority mirror={screen(false)}>{screen(true)}</Device>
         </div>
         <div className="chapters">

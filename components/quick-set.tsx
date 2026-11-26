@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { apiSend } from "../lib/api"
 import { compact, nextLevel, usd } from "../lib/fmt"
+import { checkLevel } from "../lib/level"
 import { CoinImg } from "./coin"
 
 // The real set-up in three moves: coin, level, call or text. It hands over to /app,
@@ -49,11 +50,12 @@ const QuickSet = ({ coin, onCoin }: { coin: QuickCoin | null; onCoin: (c: QuickC
     return () => document.removeEventListener("mousedown", close)
   }, [])
 
+  const checked = checkLevel(level, { metric: "mcap", direction: "above", now: coin?.marketCap ?? null, ticker: coin?.ticker })
   const go = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!coin) return
+    if (!coin || !checked.ok) return
     const q = new URLSearchParams({ ca: coin.ca, via })
-    if (level.trim()) q.set("level", level.trim())
+    q.set("level", checked.send)
     router.push(`/app?${q.toString()}`)
   }
 
@@ -93,11 +95,14 @@ const QuickSet = ({ coin, onCoin }: { coin: QuickCoin | null; onCoin: (c: QuickC
         ) : null}
       </div>
       <div className="qs-row">
-        <label className="qs-k" htmlFor="qs-level">Market cap</label>
+        <label className="qs-k" htmlFor="qs-level">Call me when market cap goes up to</label>
         <div className="qs-box">
           <span className="qs-unit" aria-hidden="true">$</span>
-          <input id="qs-level" className="qs-input num" value={level} onChange={(e) => setLevel(e.target.value)} placeholder="5M" autoComplete="off" />
+          <input id="qs-level" className="qs-input num" inputMode="decimal" maxLength={24} value={level} onChange={(e) => setLevel(e.target.value)} placeholder="5M" autoComplete="off" aria-invalid={!checked.ok && Boolean(checked.message)} aria-describedby="qs-level-help" />
         </div>
+        <p id="qs-level-help" className={!checked.ok && checked.message ? "field-help bad" : "field-help"} role={!checked.ok && checked.message ? "alert" : undefined}>
+          {checked.ok ? `Mia ${via === "sms" ? "texts" : "calls"} when it goes up to ${checked.label}.` : checked.message || "Shorthand works: 500K, 2M, 1.5B."}
+        </p>
       </div>
       <div className="qs-row">
         <span className="qs-k" id="qs-via">Reach me by</span>
@@ -106,7 +111,7 @@ const QuickSet = ({ coin, onCoin }: { coin: QuickCoin | null; onCoin: (c: QuickC
           <button type="button" role="radio" aria-checked={via === "sms"} className={via === "sms" ? "on" : ""} onClick={() => setVia("sms")}>Text</button>
         </div>
       </div>
-      <button className="btn block" type="submit" disabled={!coin}>Set this alert</button>
+      <button className="btn block" type="submit" disabled={!coin || !checked.ok}>Set this alert</button>
     </form>
   )
 }

@@ -16,14 +16,14 @@ const SLOTS: Slot[] = [
   { x: 41, y: 15, size: 54, depth: "far", rim: "token-b" },
   { x: 93, y: 62, size: 190, depth: "near", rim: "token-c" },
   { x: 31, y: 85, size: 84, depth: "mid", rim: "token-b", tag: "r" },
-  { x: 73, y: 6.5, size: 46, depth: "far", rim: "token-c" },
+  { x: 73, y: 11, size: 46, depth: "far", rim: "token-c" },
   { x: 97, y: 36, size: 58, depth: "far", rim: "token-a" },
   { x: 2.5, y: 90, size: 170, depth: "near", rim: "token-a" },
   { x: 14, y: 16, size: 64, depth: "mid", rim: "token-c", phone: true },
 ]
 const SHIFT = { far: 10, mid: 26, near: 58 }
 
-const Tokens = ({ coins }: { coins: HotCoin[] }) => {
+const Tokens = ({ coins, clear = false }: { coins: HotCoin[]; clear?: boolean }) => {
   const ref = useRef<HTMLDivElement>(null)
   const list = useMemo(() => SLOTS.map((slot, i) => ({ slot, coin: coins[i] })).filter((t) => t.coin), [coins])
 
@@ -43,13 +43,13 @@ const Tokens = ({ coins }: { coins: HotCoin[] }) => {
   }, [])
 
   return (
-    <div className="tokens" ref={ref} aria-hidden="true">
+    <div className={clear ? "tokens clear" : "tokens"} ref={ref} aria-hidden="true">
       {list.map(({ slot, coin }, i) => {
         const face = TOKENS[slot.rim].face.map(([x, y]) => [x * slot.size, y * slot.size] as Pt)
         return (
           <div
             key={coin.ca}
-            className={`tok tok-${slot.depth}${slot.phone ? " tok-phone" : ""}`}
+            className={`tok tok-${slot.depth}${slot.phone ? " tok-phone" : ""}${slot.x < 56 ? " tok-text" : ""}`}
             style={{ left: `${slot.x}%`, top: `${slot.y}%`, ["--s" as string]: `${slot.size}px`, ["--p" as string]: `${SHIFT[slot.depth]}px`, ["--d" as string]: `${-(i * 1.3)}s` }}
           >
             <div className="tok-in">

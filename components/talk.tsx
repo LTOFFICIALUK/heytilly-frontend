@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
-import { CONSENT } from "../config/brand"
+import { CONSENT_YOU } from "../config/brand"
 import { apiSend } from "../lib/api"
 import CountrySelect, { type Country } from "./country-select"
 import { Mark } from "./marks"
@@ -143,7 +143,7 @@ const Talk = () => {
             <button className="link" type="button" disabled={busy || !phone.trim()} onClick={() => sendCode(callFirst ? "sms" : "call")}>
               {callFirst ? "Text me a code instead" : "Call me with a code instead"}
             </button>
-            <p className="muted small sheet-terms">{CONSENT.replace("I agree", "By continuing you agree")}</p>
+            <p className="muted small sheet-terms">{CONSENT_YOU}</p>
           </>
         ) : null}
 

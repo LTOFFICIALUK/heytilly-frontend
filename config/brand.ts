@@ -16,6 +16,10 @@ export const BRAND = {
 export const CONSENT =
   "I agree HeyMia can call and text this number with an AI voice about alerts I set and calls I ask for. Reply STOP or press 9 on a call to stop."
 
+// the same consent, said to the reader, for places with no tick box
+export const CONSENT_YOU =
+  "By continuing you agree HeyMia can call and text this number with an AI voice about alerts you set and calls you ask for. Reply STOP or press 9 on a call to stop."
+
 export const TIERS = [
   { name: "Free", held: 0, allowance: "1 alert a week", extra: "Calls and texts" },
   { name: "Holder", held: 100_000, allowance: "2 alerts a day", extra: "Calls and texts" },

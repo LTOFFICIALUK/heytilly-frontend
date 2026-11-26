@@ -5,8 +5,11 @@ import { useCallback, useEffect, useState } from "react"
 import { apiSend } from "../../lib/api"
 import { signPhantomMessage, waitForPhantom } from "../../lib/phantom"
 import { compact, nextLevel, price, usd, when } from "../../lib/fmt"
-import { useHot } from "../../components/use-hot"
-import { CoinImg } from "../../components/coin"
+import { useHot, type HotCoin } from "../../components/use-hot"
+import { CoinImg, coinSrc } from "../../components/coin"
+import { useGoodCoins } from "../../components/coin-check"
+import TimePick from "../../components/time-pick"
+import { sampleData } from "./sample"
 import { TalkButton } from "../../components/talk"
 
 type AlertRow = {
@@ -42,7 +45,19 @@ const progressOf = (a: AlertRow) => {
 }
 const statusWord = (s: string) => (s === "fired" ? "Mia called" : s === "paused" ? "Paused" : s === "held" ? "Held for quiet hours" : s === "waiting" ? "Waiting to come back" : "Watching")
 
-const Pic = ({ a }: { a: AlertRow }) => <CoinImg coin={a} size={40} />
+const Pic = ({ a }: { a: AlertRow }) => <CoinImg coin={a} size={44} />
+const srcOf = (c: HotCoin) => coinSrc(c)
+
+const Via = ({ how }: { how: "call" | "sms" | "both" }) => (
+  <span className="via">
+    {how === "sms" ? (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.5 3.500v-3.500a2 2 0 0 1-2-2z" /></svg>
+    ) : (
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 4.5h2.700l1.500 4-2 1.300a10 10 0 0 0 5.500 5.500l1.300-2 4 1.500v2.700a2 2 0 0 1-2.200 2A15.500 15.500 0 0 1 4.500 6.700a2 2 0 0 1 2-2.200z" /></svg>
+    )}
+    {how === "sms" ? "Text" : "Call from Mia"}
+  </span>
+)
 
 type Turn = { role: "mia" | "you"; text: string; at?: string }
 type MiaCall = { id: string; at: string; kind: "alert" | "talk" | "inbound"; ticker: string | null; durationS: number | null; turns: Turn[] }
@@ -50,7 +65,11 @@ const kindWord = (k: MiaCall["kind"]) => (k === "alert" ? "Alert call" : k === "
 const lasted = (s: number | null) => (s == null ? "" : s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`)
 
 const MyAlerts = () => {
-  const { coins: hot } = useHot(60000)
+  const { coins: allHot } = useHot(60000)
+  // only coins whose art passes the same check the landing board uses
+  const hot = useGoodCoins(allHot, srcOf)
+  const [sample, setSample] = useState(false)
+  const [sampled, setSampled] = useState(false)
   const [ready, setReady] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
   const [user, setUser] = useState<User | null>(null)
@@ -98,10 +117,36 @@ const MyAlerts = () => {
   }, [])
 
   useEffect(() => {
+    // Design review only: /alerts?review=sample shows the signed-in views with labelled sample data.
+    if (new URLSearchParams(window.location.search).get("review") === "sample") {
+      setSample(true)
+      return
+    }
     load()
     const timer = window.setInterval(load, 20000)
     return () => window.clearInterval(timer)
   }, [load])
+
+  useEffect(() => {
+    if (!sample || sampled || hot.length < 4) return
+    const d = sampleData(hot)
+    setUser(d.user)
+    setQuietStart(d.user.quietStart)
+    setQuietEnd(d.user.quietEnd)
+    setZone(d.user.timezone)
+    setName(d.user.name)
+    setAlerts(d.alerts)
+    setCalls(d.calls)
+    setTexts(d.texts)
+    setTier(d.tier)
+    setMia(d.mia)
+    setOpenCall(d.mia[0].id)
+    const tabParam = new URLSearchParams(window.location.search).get("tab")
+    if (tabParam === "calls" || tabParam === "history" || tabParam === "settings") setTab(tabParam)
+    setSignedIn(true)
+    setSampled(true)
+    setReady(true)
+  }, [sample, sampled, hot])
 
   const flash = (text: string) => {
     setNote(text)
@@ -109,6 +154,7 @@ const MyAlerts = () => {
   }
 
   const act = async (fn: () => Promise<{ ok: boolean; error: string }>, ok: string) => {
+    if (sample) return flash("Sample view. Nothing was changed.")
     setBusy(true)
     setError("")
     const r = await fn()
@@ -119,6 +165,7 @@ const MyAlerts = () => {
   }
 
   const linkPhantom = async () => {
+    if (sample) return flash("Sample view. Nothing was changed.")
     setBusy(true)
     setError("")
     try {
@@ -170,12 +217,14 @@ const MyAlerts = () => {
               const p = lv && c.marketCap ? Math.round((c.marketCap / lv) * 100) : 0
               return (
                 <div key={c.ca} className="alert-row">
-                  <CoinImg coin={c} size={40} />
-                  <div className="alert-main">
-                    <div className="alert-top"><b>${c.ticker}</b><span className="alert-status">Watching</span></div>
-                    <span className="alert-line num">Market cap up to {usd(lv)}. {i === 1 ? "Text" : "Call from Mia"}.</span>
-                    <div className="meter"><span style={{ width: `${p}%` }} /><small className="num">Now {usd(c.marketCap)}</small></div>
+                  <CoinImg coin={c} size={44} />
+                  <div className="alert-coin"><b>${c.ticker}</b><small>{c.name}</small></div>
+                  <div className="alert-level"><small>Market cap up to</small><b className="num">{usd(lv)}</b></div>
+                  <div className="alert-track">
+                    <div className="meter" role="img" aria-label={`${p}% of the way`}><span style={{ width: `${p}%` }} /></div>
+                    <small className="num">Now {usd(c.marketCap)}</small>
                   </div>
+                  <div className="alert-how"><span className="alert-status is-armed">Watching</span><Via how={i === 1 ? "sms" : "call"} /></div>
                 </div>
               )
             })}
@@ -200,8 +249,19 @@ const MyAlerts = () => {
   ].sort((a, b) => (a.at < b.at ? 1 : -1))
 
   const watching = live.filter((a) => a.status !== "paused").length
+  const logoFor = (ticker: string | null) => {
+    if (!ticker) return null
+    return alerts.find((a) => a.ticker === ticker) ?? allHot.find((c) => c.ticker === ticker) ?? null
+  }
   return (
     <div className="dash">
+      {sample ? (
+        <p className="sample-bar" role="note">
+          <b>Sample</b>
+          <span>Design review view. The account, levels and conversations are examples built on live prices.</span>
+          <Link className="link" href="/alerts">Leave sample</Link>
+        </p>
+      ) : null}
       <div className="dash-hero">
         <div>
           <span className="dash-k">Mia is watching</span>
@@ -216,7 +276,7 @@ const MyAlerts = () => {
 
       <div className="dash-tier">
         <span><b>{tier?.tier?.name ?? "Free"}</b> {tier?.tier?.allowanceLabel ?? "1 alert a week"}</span>
-        <span className="num">{tier?.remaining ?? 0} of {tier?.limit ?? 0} left this {tier?.window ?? "week"}</span>
+        <span className="num">{tier?.remaining ?? 0} of {tier?.limit ?? 0} left {tier?.window === "day" ? "today" : `this ${tier?.window ?? "week"}`}</span>
         {tier?.wallet ? (
           <span className="num">Holding {compact(tier.held ?? 0)}</span>
         ) : (
@@ -237,35 +297,48 @@ const MyAlerts = () => {
           <ul className="alert-list">
             {[...live, ...fired].map((a) => {
               const p = progressOf(a)
+              const nowText = a.metric === "price" ? price(nowOf(a)) : usd(nowOf(a))
               return (
                 <li key={a.id} className={`alert-row ${a.status}`}>
                   <Pic a={a} />
-                  <div className="alert-main">
-                    <div className="alert-top">
-                      <b>${a.ticker}</b>
-                      <span className="alert-status">{statusWord(a.status)}</span>
-                    </div>
-                    <span className="alert-line num">
-                      {a.metric === "price" ? "Price" : "Market cap"} {a.direction === "below" ? "down to" : "up to"} {levelText(a)}. {a.delivery === "sms" ? "Text" : "Call from Mia"}.
-                    </span>
-                    {p != null && a.status !== "fired" ? (
-                      <div className="meter" aria-label={`${Math.round(p * 100)}% of the way`}>
-                        <span style={{ width: `${p * 100}%` }} />
-                        <small className="num">Now {a.metric === "price" ? price(nowOf(a)) : usd(nowOf(a))}</small>
-                      </div>
+                  <div className="alert-coin">
+                    <b>${a.ticker}</b>
+                    {a.name ? <small>{a.name}</small> : null}
+                  </div>
+                  <div className="alert-level">
+                    <small>{a.metric === "price" ? "Price" : "Market cap"} {a.direction === "below" ? "down to" : "up to"}</small>
+                    <b className="num">{levelText(a)}</b>
+                  </div>
+                  <div className="alert-track">
+                    {a.status === "fired" ? (
+                      <small className="num">{a.firedAt ? `Reached ${when(a.firedAt)}` : "Reached"}</small>
+                    ) : p != null ? (
+                      <>
+                        <div className="meter" role="img" aria-label={`${Math.round(p * 100)}% of the way. Now ${nowText}`}><span style={{ width: `${p * 100}%` }} /></div>
+                        <small className="num">Now {nowText}</small>
+                      </>
                     ) : null}
-                    {a.status === "fired" && a.firedAt ? <small className="muted num">Mia called {when(a.firedAt)}</small> : null}
+                  </div>
+                  <div className="alert-how">
+                    <span className={`alert-status is-${a.status}`}>{statusWord(a.status)}</span>
+                    <Via how={a.delivery} />
                   </div>
                   <div className="alert-acts">
                     {a.status !== "fired" ? (
-                      <button className="link" type="button" disabled={busy} onClick={() => act(() => apiSend(`alerts/${a.id}`, { status: a.status === "paused" ? "armed" : "paused" }, "PATCH"), a.status === "paused" ? "Watching again" : "Paused")}>
-                        {a.status === "paused" ? "Resume" : "Pause"}
+                      <button className="icon-btn" type="button" disabled={busy} aria-label={a.status === "paused" ? `Resume $${a.ticker}` : `Pause $${a.ticker}`} title={a.status === "paused" ? "Resume" : "Pause"} onClick={() => act(() => apiSend(`alerts/${a.id}`, { status: a.status === "paused" ? "armed" : "paused" }, "PATCH"), a.status === "paused" ? "Watching again" : "Paused")}>
+                        {a.status === "paused" ? (
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M8 5.500v13l11-6.500z" /></svg>
+                        ) : (
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.200" strokeLinecap="round" aria-hidden="true"><path d="M9 6v12M15 6v12" /></svg>
+                        )}
                       </button>
                     ) : null}
                     {confirmId === a.id ? (
-                      <button className="link strong" type="button" disabled={busy} onClick={() => act(() => apiSend(`alerts/${a.id}`, undefined, "DELETE"), "Removed")}>Confirm remove</button>
+                      <button className="link strong" type="button" disabled={busy} onClick={() => act(() => apiSend(`alerts/${a.id}`, undefined, "DELETE"), "Removed")}>Confirm</button>
                     ) : (
-                      <button className="link" type="button" onClick={() => setConfirmId(a.id)}>Remove</button>
+                      <button className="icon-btn" type="button" aria-label={`Remove $${a.ticker}`} title="Remove" onClick={() => setConfirmId(a.id)}>
+                        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10.500 11v5M13.500 11v5" /></svg>
+                      </button>
                     )}
                   </div>
                 </li>
@@ -283,24 +356,35 @@ const MyAlerts = () => {
       {tab === "calls" ? (
         mia.length ? (
           <ul className="calls">
-            {mia.map((c) => (
-              <li key={c.id} className={openCall === c.id ? "open" : ""}>
-                <button type="button" className="call-head" aria-expanded={openCall === c.id} onClick={() => setOpenCall(openCall === c.id ? null : c.id)}>
-                  <span className="call-kind">{kindWord(c.kind)}</span>
-                  <span className="call-coin">{c.ticker ? `$${c.ticker}` : "Open chat"}</span>
-                  <span className="call-len num">{lasted(c.durationS)}</span>
-                  <time className="num">{when(c.at)}</time>
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
-                </button>
-                {openCall === c.id ? (
-                  <div className="said">
-                    {c.turns.length ? c.turns.map((t, i) => (
-                      <p key={i} className={t.role}><span>{t.role === "mia" ? "Mia" : "You"}</span>{t.text}</p>
-                    )) : <p className="mia"><span>Mia</span>This call was a quick one. Longer chats show word for word.</p>}
-                  </div>
-                ) : null}
-              </li>
-            ))}
+            {mia.map((c) => {
+              const logo = logoFor(c.ticker)
+              const isOpen = openCall === c.id
+              return (
+                <li key={c.id} className={isOpen ? "open" : ""}>
+                  <button type="button" className="call-head" aria-expanded={isOpen} onClick={() => setOpenCall(isOpen ? null : c.id)}>
+                    <span className={`call-dir ${c.kind}`} aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={c.kind === "inbound" ? "M7 17L17 7M9 7h8v8" : "M17 7L7 17M15 17H7V9"} /></svg>
+                    </span>
+                    <span className="call-what">
+                      <b>{kindWord(c.kind)}</b>
+                      <time className="num">{when(c.at)}</time>
+                    </span>
+                    <span className="call-coin">
+                      {c.ticker ? (<>{logo ? <CoinImg coin={logo} size={22} /> : null}${c.ticker}</>) : "Open chat"}
+                    </span>
+                    <span className="call-len num">{lasted(c.durationS)}</span>
+                    <svg className="call-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                  </button>
+                  {isOpen ? (
+                    <div className="said transcript">
+                      {c.turns.length ? c.turns.map((t, i) => (
+                        <p key={i} className={t.role}><span>{t.role === "mia" ? "Mia" : "You"}</span>{t.text}</p>
+                      )) : <p className="mia"><span>Mia</span>This call was a quick one. Longer chats show word for word.</p>}
+                    </div>
+                  ) : null}
+                </li>
+              )
+            })}
           </ul>
         ) : (
           <div className="empty-box">
@@ -330,9 +414,9 @@ const MyAlerts = () => {
           <label className="lab" htmlFor="nm">Name Mia uses on the call</label>
           <input id="nm" className="field" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Optional" />
           <label className="lab">Quiet hours (texts only, no calls)</label>
-          <div className="row2">
-            <input className="field" type="time" value={quietStart} onChange={(e) => setQuietStart(e.target.value)} aria-label="Quiet hours start" />
-            <input className="field" type="time" value={quietEnd} onChange={(e) => setQuietEnd(e.target.value)} aria-label="Quiet hours end" />
+          <div className="row2 quiet">
+            <TimePick label="From" value={quietStart} onChange={setQuietStart} />
+            <TimePick label="Until" value={quietEnd} onChange={setQuietEnd} />
           </div>
           <label className="lab">Time zone</label>
           <div className="seg wrap" role="group" aria-label="Time zone">
@@ -355,7 +439,7 @@ const MyAlerts = () => {
             </button>
           </div>
           {user.callerNumber ? <p className="muted small">Mia calls from {user.callerNumber}. <a href="/api/contact.vcf">Save it to contacts</a> and allow it in Focus so it rings through.</p> : null}
-          <button className="link" type="button" onClick={async () => { await fetch("/api/logout", { method: "POST" }); window.location.href = "/" }}>Sign out</button>
+          <button className="link" type="button" onClick={async () => { if (!sample) await fetch("/api/logout", { method: "POST" }); window.location.href = sample ? "/alerts" : "/" }}>{sample ? "Leave sample" : "Sign out"}</button>
         </div>
       ) : null}
 

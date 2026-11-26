@@ -13,7 +13,8 @@ export const usd = (value: number | null | undefined) => (value == null ? "" : `
 export const price = (value: number | null | undefined) => {
   if (value == null || !Number.isFinite(value)) return ""
   if (value >= 1) return `$${value.toLocaleString("en-US", { maximumFractionDigits: 2 })}`
-  return `$${value.toPrecision(3)}`
+  // small prices are written out in full, never as 1.2e-7
+  return `$${value.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 3, maximumFractionDigits: 14 })}`
 }
 
 export const pct = (value: number | null | undefined) => {

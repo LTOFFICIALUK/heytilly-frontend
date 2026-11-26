@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title,
   description: BRAND.description,
   applicationName: BRAND.name,
-  icons: { icon: [{ url: "/heymia-icon.svg", type: "image/svg+xml" }, { url: "/heymia-icon-32.png", sizes: "32x32" }], apple: "/heymia-touch-icon.png" },
+  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/heymia-icon.svg", type: "image/svg+xml" }, { url: "/heymia-icon-32.png", sizes: "32x32" }], apple: "/heymia-touch-icon.png" },
   openGraph: {
     siteName: BRAND.name,
     title,

@@ -10,6 +10,7 @@ import Device from "../../components/device"
 import CallScreen from "../../components/call-screen"
 import { CoinImg } from "../../components/coin"
 import { usd, price, compact } from "../../lib/fmt"
+import { capLabel, checkLevel } from "../../lib/level"
 
 type Coin = { ca: string; ticker: string; name: string; priceUsd: number | null; marketCap: number | null; image?: string | null }
 type TierInfo = { tier?: { name?: string; allowanceLabel?: string }; held?: number; remaining?: number; limit?: number; window?: string; mintSet?: boolean; wallet?: string | null }
@@ -20,14 +21,6 @@ const FALLBACK: Country[] = [
   { iso: "GB", name: "United Kingdom", dial: "44" },
   { iso: "US", name: "United States and Canada", dial: "1" },
 ]
-
-const parseLevel = (text: string): number | null => {
-  const m = text.trim().replace(/[$,\s]/g, "").match(/^(\d*\.?\d+)([kmb])?$/i)
-  if (!m) return null
-  const n = Number(m[1])
-  const unit = (m[2] ?? "").toLowerCase()
-  return n * (unit === "k" ? 1e3 : unit === "m" ? 1e6 : unit === "b" ? 1e9 : 1)
-}
 
 const CoinPic = ({ coin, size = 40 }: { coin: Coin; size?: number }) => <CoinImg coin={coin} size={size} />
 
@@ -57,7 +50,7 @@ const SetAlert = () => {
     const params = new URLSearchParams(window.location.search)
     const ca = params.get("ca")
     const level = params.get("level")
-    if (level) setLevelText(level)
+    if (level) setLevelText(level.slice(0, 24))
     const via = params.get("via")
     if (via === "sms" || via === "call") setDelivery(via)
     ;(async () => {
@@ -185,7 +178,8 @@ const SetAlert = () => {
     if (!coin) return
     setBusy(true)
     setError("")
-    const r = await apiSend("alerts", { ca: coin.ca, levelText, metric, direction, delivery, rings: 3, consent, ifAlreadyPast: wait ? "wait" : undefined })
+    if (!checked.ok) return setStep("level")
+    const r = await apiSend("alerts", { ca: coin.ca, levelText: checked.send, metric, direction, delivery, rings: 3, consent, ifAlreadyPast: wait ? "wait" : undefined })
     setBusy(false)
     if (r.status === 409) {
       setPast(true)
@@ -197,11 +191,16 @@ const SetAlert = () => {
   }
 
   const at = step === "done" ? ORDER.length : ORDER.indexOf(step)
-  const level = parseLevel(levelText)
   const now = coin ? (metric === "mcap" ? coin.marketCap : coin.priceUsd) : null
+  const checked = checkLevel(levelText, { metric, direction, now, ticker: coin?.ticker })
+  const level = checked.ok ? checked.value : null
   const progress = level && now ? (direction === "above" ? now / level : level / now) : null
-  const levelLabel = level == null ? levelText || "your level" : metric === "mcap" ? `$${compact(level)}` : price(level)
-  const nowLabel = now == null ? "" : metric === "mcap" ? usd(now) : price(now)
+  const levelLabel = checked.ok ? checked.label : "your level"
+  const nowLabel = now == null ? "" : metric === "mcap" ? capLabel(now) : price(now)
+  // the confirm step never shows with a level that doesn't check out
+  useEffect(() => {
+    if (step === "confirm" && !checked.ok) setStep("level")
+  }, [step, checked.ok])
   const back = () => {
     const prev = ORDER[Math.max(0, at - 1)]
     setError("")
@@ -306,7 +305,10 @@ const SetAlert = () => {
                 <button type="button" className={direction === "below" ? "on" : ""} onClick={() => setDirection("below")}>Comes down to</button>
               </div>
               <label className="lab" htmlFor="level">{metric === "mcap" ? "Market cap" : "Price in USD"}</label>
-              <input id="level" className="field big" value={levelText} onChange={(e) => setLevelText(e.target.value)} placeholder={metric === "mcap" ? "2M" : "0.01"} />
+              <input id="level" className="field big" inputMode="decimal" autoComplete="off" maxLength={24} value={levelText} onChange={(e) => setLevelText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && checked.ok) setStep("confirm") }} placeholder={metric === "mcap" ? "2M" : "0.01"} aria-invalid={!checked.ok && Boolean(checked.message)} aria-describedby="level-help" />
+              <p id="level-help" className={!checked.ok && checked.message ? "field-help bad" : "field-help"} role={!checked.ok && checked.message ? "alert" : undefined}>
+                {checked.ok ? `Mia ${delivery === "sms" ? "texts" : "calls"} when ${metric === "mcap" ? "market cap" : "the price"} ${direction === "below" ? "comes down to" : "goes up to"} ${checked.label}.` : checked.message || (metric === "mcap" ? "Shorthand works: 500K, 2M, 1.5B." : "Type the price in dollars.")}
+              </p>
               {metric === "mcap" && coin.marketCap ? (
                 <div className="quick" role="group" aria-label="Quick levels">
                   {(direction === "above" ? [1.5, 2, 3, 5, 10] : [0.75, 0.5]).map((x) => (
@@ -314,7 +316,7 @@ const SetAlert = () => {
                   ))}
                 </div>
               ) : null}
-              <button className="btn block" type="button" disabled={!levelText.trim()} onClick={() => setStep("confirm")}>Next</button>
+              <button className="btn block" type="button" disabled={!checked.ok} onClick={() => checked.ok && setStep("confirm")}>Next</button>
             </>
           ) : null}
 
@@ -329,13 +331,13 @@ const SetAlert = () => {
                 <div><dt>When</dt><dd className="num">{metric === "mcap" ? "Market cap" : "Price"} {direction === "below" ? "comes down to" : "goes up to"} {levelLabel}</dd></div>
                 {nowLabel ? <div><dt>Now</dt><dd className="num">{nowLabel}</dd></div> : null}
                 <div><dt>Then</dt><dd>{delivery === "sms" ? "Mia texts you once" : "Mia calls you and stays on the line"}</dd></div>
-                {tier?.tier?.name ? <div><dt>Allowance</dt><dd className="num">{tier.remaining ?? 0} of {tier.limit ?? 0} left this {tier.window ?? "week"}</dd></div> : null}
+                {tier?.tier?.name ? <div><dt>Allowance</dt><dd className="num">{tier.remaining ?? 0} of {tier.limit ?? 0} left {tier.window === "day" ? "today" : `this ${tier.window ?? "week"}`}</dd></div> : null}
               </dl>
               <label className="check">
                 <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                 <span>{CONSENT}</span>
               </label>
-              <button className="btn block" type="button" disabled={busy || !consent} onClick={() => create(false)}>{busy ? "Setting it" : "Set the alert"}</button>
+              <button className="btn block" type="button" disabled={busy || !consent || !checked.ok} onClick={() => create(false)}>{busy ? "Setting it" : "Set the alert"}</button>
               {past ? <button className="link" type="button" onClick={() => create(true)}>It’s already past that. Wait for it to come back</button> : null}
             </>
           ) : null}
@@ -385,7 +387,7 @@ const SetAlert = () => {
           <div className="tierbox">
             <b>{tier.tier?.name ?? "Free"} tier</b>
             <span>{tier.wallet ? `Holding ${compact(tier.held ?? 0)}` : "Link Phantom as a holder for more alerts"}</span>
-            <span className="num">{tier.remaining ?? 0} of {tier.limit ?? 0} left this {tier.window ?? "week"}</span>
+            <span className="num">{tier.remaining ?? 0} of {tier.limit ?? 0} left {tier.window === "day" ? "today" : `this ${tier.window ?? "week"}`}</span>
           </div>
         ) : null}
       </aside>

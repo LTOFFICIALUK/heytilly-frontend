@@ -6,7 +6,8 @@ import { SHOTS, type ShotName } from "./shots"
 
 // The stage floor: a field of fine points lying on the same floor plane as the render,
 // projected with the render's camera. When Mia rings, the ring travels out across the floor
-// from the foot of the phone. The floor also lifts exactly under the cursor.
+// from the foot of the phone. The floor also lifts exactly under the cursor, and above the
+// horizon rings of points travel out from the cursor through the air.
 type Dot = { wx: number; wy: number; x: number; y: number; s: number; r: number; a: number }
 
 const Floor = ({ shot, ringing, target }: { shot: ShotName; ringing: boolean; target: string }) => {
@@ -124,6 +125,29 @@ const Floor = ({ shot, ringing, target }: { shot: ShotName; ringing: boolean; ta
           ctx.arc(d.x, d.y - lift, size, 0, 6.2832)
           ctx.fill()
         }
+      }
+      // Above the horizon there is no floor to lift, so the air answers instead:
+      // rings of the same fine points travel out from exactly where the cursor is, like a ringtone.
+      if (cursor && cursor.y <= horizon + 2) {
+        const N = 3
+        for (let k = 0; k < N; k++) {
+          const ph = still ? (k + 1) / (N + 1) : (t * 0.45 + k / N) % 1
+          const rad = 10 + ph * 74
+          const fade = Math.sin(ph * Math.PI)
+          const count = Math.max(10, Math.round(rad * 0.62))
+          ctx.fillStyle = `rgba(${ar},${ag},${ab},${0.85 * fade})`
+          for (let j = 0; j < count; j++) {
+            const ang = (j / count) * 6.2832 + k * 0.4
+            const px = cursor.x + Math.cos(ang) * rad
+            const py = cursor.y + Math.sin(ang) * rad * 0.94
+            if (py > horizon + 2) continue
+            ctx.fillRect(px - 0.8, py - 0.8, 1.6, 1.6)
+          }
+        }
+        ctx.fillStyle = `rgba(${ar},${ag},${ab},0.95)`
+        ctx.beginPath()
+        ctx.arc(cursor.x, cursor.y, 1.8, 0, 6.2832)
+        ctx.fill()
       }
       if (!still && visible) raf = requestAnimationFrame(draw)
     }

@@ -83,7 +83,10 @@ const proxy = async (request: NextRequest, context: { params: Promise<{ path: st
 
   const issued = typeof payload.token === "string" ? payload.token : ""
   if (issued) delete payload.token
-  const out = NextResponse.json(payload, { status: response.status })
+  // Expected refusals (a mistyped number, a wrong code, an allowance used up) go back as a quiet 200
+  // carrying the real status, so the page shows the message inline and the browser console stays clean.
+  const refused = response.status >= 400 && response.status < 500
+  const out = refused ? NextResponse.json({ ...payload, httpStatus: response.status }, { status: 200 }) : NextResponse.json(payload, { status: response.status })
   if (issued && response.ok) {
     out.cookies.set(COOKIE, issued, {
       httpOnly: true,

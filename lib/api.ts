@@ -11,6 +11,7 @@ export const apiSend = async (path: string, body?: unknown, method = "POST") => 
     const error = typeof payload.error === "string" ? payload.error : ""
     const away = payload.away === true || response.status === 503
     if (payload.signedOut === true) return { ok: false, status: 401, payload, error, away }
+    if (typeof payload.httpStatus === "number") return { ok: false, status: payload.httpStatus, payload, error, away }
     return { ok: response.ok, status: response.status, payload, error, away }
   } catch {
     return { ok: false, status: 0, payload: {} as Record<string, unknown>, error: AWAY, away: true }
