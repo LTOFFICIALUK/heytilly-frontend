@@ -1,0 +1,6 @@
+{
+  "framework": "nextjs",
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "www.heymia.fun" }], "destination": "https://heymia.fun/:path*", "permanent": true }
+  ]
+}

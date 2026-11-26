@@ -1,0 +1,68 @@
+import { clearedLevel, nextLevel, pct, price, spoken, spokenPct, usd } from "./fmt"
+
+export type Turn = { role: "mia" | "you"; text: string }
+export type ScriptCoin = {
+  ca: string
+  ticker: string
+  name: string
+  image?: string | null
+  priceUsd: number | null
+  marketCap: number | null
+  change1h: number | null
+  change24h: number | null
+  volume24h: number | null
+}
+
+// The example conversation. Every number in it is read from the coin's live snapshot.
+export const buildCall = (coin: ScriptCoin) => {
+  const level = clearedLevel(coin.marketCap)
+  const next = nextLevel(coin.marketCap)
+  const t = `$${coin.ticker}`
+  const up1h = coin.change1h != null && coin.change1h >= 0.5
+  const up24h = coin.change24h != null && coin.change24h >= 0.5
+  const move = up1h ? ` And it's up ${spokenPct(coin.change1h)} this hour.` : up24h ? ` And it's up ${spokenPct(coin.change24h)} on the day.` : ` The price is ${price(coin.priceUsd)}.`
+  const chapters: Turn[][] = [
+    [],
+    [
+      { role: "mia", text: `Hey, it's Mia. ${t} is past your ${spoken(level)} level.` },
+      { role: "mia", text: `It's at ${spoken(coin.marketCap)} market cap right now.` },
+    ],
+    [{ role: "you", text: "Nice. How's the volume looking?" }],
+    [{ role: "mia", text: `${cap(spoken(coin.volume24h))} dollars traded in the last day.${move}` }],
+    [
+      { role: "you", text: `Call me again at ${spoken(next)}.` },
+      { role: "mia", text: `Done. I'll ring you when ${t} gets to ${spoken(next)}.` },
+    ],
+  ]
+  return {
+    level,
+    next,
+    levelLabel: usd(level),
+    nextLabel: usd(next),
+    nowLabel: usd(coin.marketCap),
+    moveLabel: up1h ? `${pct(coin.change1h)} 1h` : up24h ? `${pct(coin.change24h)} 24h` : "",
+    chapters,
+  }
+}
+
+const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s)
+
+// Things you can ask on a call, each answered from the same live snapshot.
+export const buildAsks = (coin: ScriptCoin): { q: string; a: string; reads: string }[] => {
+  const t = `$${coin.ticker}`
+  const next = nextLevel(coin.marketCap)
+  const out: { q: string; a: string; reads: string }[] = [
+    { q: "What's the market cap now?", a: `${t} is at ${spoken(coin.marketCap)} right now.`, reads: "Market cap" },
+    { q: "What's the price?", a: `One ${t} is ${price(coin.priceUsd)}.`, reads: "Price" },
+  ]
+  if (coin.volume24h) out.push({ q: "How much has traded today?", a: `${cap(spoken(coin.volume24h))} dollars in the last twenty four hours.`, reads: "24h volume" })
+  if (coin.change1h != null && coin.change1h >= 0.5) out.push({ q: "How's the last hour been?", a: `It's up ${spokenPct(coin.change1h)} this hour.`, reads: "1h change" })
+  if (coin.change24h != null && coin.change24h >= 0.5) out.push({ q: "And on the day?", a: `Up ${spokenPct(coin.change24h)} since this time yesterday.`, reads: "24h change" })
+  out.push({ q: `Call me again at ${spoken(next)}.`, a: `Done. I'll ring you when ${t} gets to ${spoken(next)}.`, reads: "New alert, set by voice" })
+  out.push({ q: "Text me next time instead.", a: "Sure. Your next alert comes as a text.", reads: "Call or text" })
+  return out
+}
+
+// The coin the examples use: the first hot coin that is moving up, with volume.
+export const pickExample = <T extends ScriptCoin>(coins: T[]): T | null =>
+  coins.find((c) => c.marketCap && c.volume24h && c.change1h != null && c.change1h >= 0.5) ?? coins.find((c) => c.marketCap && c.volume24h) ?? coins[0] ?? null

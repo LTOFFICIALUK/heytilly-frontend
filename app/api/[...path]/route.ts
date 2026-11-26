@@ -1,0 +1,96 @@
+import { NextResponse, type NextRequest } from "next/server"
+import { dexHot, dexSearch } from "../../../lib/dex"
+
+export const dynamic = "force-dynamic"
+
+const COOKIE = "heymia_session"
+const AWAY = "We can't reach Mia's line right now. Give it a minute and try again."
+
+// Public market reads keep working from DexScreener when the HeyMia server can't be reached.
+const marketRead = async (path: string, request: NextRequest) => {
+  try {
+    if (path === "hot") return NextResponse.json(await dexHot())
+    if (path === "coins") return NextResponse.json({ coins: await dexSearch(request.nextUrl.searchParams.get("q") ?? "") })
+  } catch {
+    return NextResponse.json({ error: "Live prices are taking a moment. Try again shortly." }, { status: 503 })
+  }
+  return null
+}
+
+const away = async (path: string[], request: NextRequest) => {
+  if (request.method === "GET") {
+    const read = await marketRead(path.join("/"), request)
+    if (read) return read
+    // Signed-out style reads stay a quiet 200 so pages fall back to their first-visit state.
+    return NextResponse.json({ signedOut: true, away: true, error: AWAY }, { status: 200 })
+  }
+  return NextResponse.json({ error: AWAY }, { status: 503 })
+}
+
+const proxy = async (request: NextRequest, context: { params: Promise<{ path: string[] }> }) => {
+  const base = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "")
+  const { path } = await context.params
+  if (!base) return away(path, request)
+
+  const url = new URL(`${base}/${path.map(encodeURIComponent).join("/")}`)
+  url.search = request.nextUrl.search
+
+  const headers = new Headers()
+  const contentType = request.headers.get("content-type")
+  if (contentType) headers.set("content-type", contentType)
+  const token = request.cookies.get(COOKIE)?.value
+  if (token) headers.set("authorization", `Bearer ${token}`)
+  const forwarded = request.headers.get("x-forwarded-for")
+  if (forwarded) headers.set("x-forwarded-for", forwarded)
+
+  const hasBody = request.method !== "GET" && request.method !== "HEAD"
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: request.method,
+      headers,
+      body: hasBody ? await request.text() : undefined,
+      cache: "no-store",
+      signal: AbortSignal.timeout(15000),
+    })
+  } catch {
+    return away(path, request)
+  }
+  if (response.status >= 502 && response.status <= 504) return away(path, request)
+
+  const text = await response.text()
+  let payload: Record<string, unknown> = {}
+  try {
+    payload = text ? (JSON.parse(text) as Record<string, unknown>) : {}
+  } catch {
+    return new NextResponse(text, {
+      status: response.status,
+      headers: { "content-type": response.headers.get("content-type") ?? "text/plain" },
+    })
+  }
+
+  // Signed-out reads come back as a quiet 200 so the browser console stays clean;
+  // apiSend turns it back into ok: false, status 401 for the page.
+  if (request.method === "GET" && response.status === 401) {
+    return NextResponse.json({ ...payload, signedOut: true }, { status: 200 })
+  }
+
+  const issued = typeof payload.token === "string" ? payload.token : ""
+  if (issued) delete payload.token
+  const out = NextResponse.json(payload, { status: response.status })
+  if (issued && response.ok) {
+    out.cookies.set(COOKIE, issued, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 400,
+    })
+  }
+  return out
+}
+
+export const GET = proxy
+export const POST = proxy
+export const PATCH = proxy
+export const DELETE = proxy
