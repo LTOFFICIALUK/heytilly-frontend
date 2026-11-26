@@ -2,6 +2,10 @@
    Type: Funnel Display (display), Funnel Sans (text), Red Hat Mono (figures).
    Accent is used on the call screen and key actions only. Green marks a rise. */
 
+@font-face { font-family: "Funnel Display"; src: url("/fonts/funnel-display.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Funnel Sans"; src: url("/fonts/funnel-sans.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Red Hat Mono"; src: url("/fonts/red-hat-mono.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+
 :root {
   --bg: #000;
   --s1: #0a0a0b;
@@ -19,9 +23,9 @@
   --nav-h: 64px;
   --pad: clamp(20px, 4.6vw, 72px);
   --wide: 1240px;
-  --display: var(--f-display), "Helvetica Neue", Arial, sans-serif;
-  --body: var(--f-text), "Helvetica Neue", Arial, sans-serif;
-  --mono: var(--f-mono), ui-monospace, Menlo, monospace;
+  --display: "Funnel Display", "Helvetica Neue", Arial, sans-serif;
+  --body: "Funnel Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Red Hat Mono", ui-monospace, Menlo, monospace;
 }
 html[data-cw="mint"] { --accent: #7EF0C2; }
 
@@ -78,7 +82,7 @@ ul { padding: 0; list-style: none; }
 .call { position: relative; margin-top: calc(-1 * var(--nav-h)); }
 .stage { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: hidden; background: #000; }
 .floor { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage > .device { position: absolute; height: 126%; top: -9%; left: 64%; translate: -50% 0; }
+.stage > .device { --dh: max(112svh, 694px); position: absolute; height: var(--dh); top: -4%; left: calc(64% - var(--dh) * 0.652); }
 .device { position: relative; display: block; max-width: none; }
 .device picture { display: contents; }
 .device-img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; mix-blend-mode: screen; user-select: none; -webkit-user-drag: none; pointer-events: none; }
@@ -234,7 +238,7 @@ ul { padding: 0; list-style: none; }
 .asks button.on { color: var(--text); padding-left: 14px; }
 .asks button.on small { color: var(--mute); }
 .ask-stage { position: relative; display: flex; justify-content: center; overflow: hidden; }
-.ask-stage .device { width: min(100%, 560px); margin: -6% 0 -3%; }
+.ask-stage .device { width: 118%; flex: none; margin: -4% 0 -8%; }
 
 /* tiers */
 .tiers { border-top: 1px solid var(--line); margin-bottom: 28px; }
@@ -256,7 +260,7 @@ ul { padding: 0; list-style: none; }
 /* closing */
 .closing { position: relative; margin-top: clamp(72px, 10vw, 150px); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; overflow: hidden; }
 .closing-stage { min-width: 0; }
-.closing-stage .device { width: 118%; margin: -4% 0 -6% -12%; }
+.closing-stage .device { width: 112%; margin: -2% 0 -9% -8%; }
 .closing-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; padding-right: var(--pad); }
 .closing h2 { font-size: clamp(44px, 6vw, 96px); letter-spacing: -0.045em; line-height: 0.96; }
 
@@ -342,7 +346,7 @@ ul { padding: 0; list-style: none; }
 .summary { font-size: 16px; color: var(--mute); margin-bottom: 4px; }
 .flow-side { position: sticky; top: calc(var(--nav-h) + 12px); display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .flow-phone { overflow: hidden; border-radius: 22px; }
-.flow-phone .device { width: 128%; margin: -8% -14% -6%; }
+.flow-phone .device { width: 112%; margin: -4% -6% -10%; }
 .flow-phone figcaption { text-align: center; font-size: 13px; color: var(--faint); margin-top: 4px; }
 .flow-meter { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--mute); }
 .flow-meter i, .meter { display: block; position: relative; height: 4px; border-radius: 2px; background: var(--s3); }
@@ -457,7 +461,7 @@ ul { padding: 0; list-style: none; }
 
   .call { margin-top: 0; }
   .stage { top: var(--nav-h); height: 45svh; min-height: 340px; z-index: 5; }
-  .stage > .device { height: 124%; top: -11%; left: 50%; }
+  .stage > .device { --dh: max(55svh, 420px); top: -10%; left: calc(50% - var(--dh) * 0.652); }
   .tok { display: none; }
   .tok-phone { display: block; scale: 0.5; }
   .tok-tag { display: none; }
@@ -475,20 +479,20 @@ ul { padding: 0; list-style: none; }
   .board-vol { display: none; }
   .board-head { padding: 0 4px 12px; }
   .ask-stage { order: -1; max-height: 440px; }
-  .ask-stage .device { width: 118%; flex: none; margin: -12% 0 0; }
+  .ask-stage .device { width: 100%; margin: -6% 0 0; }
   .asks button small { display: none; }
   .tiers-row { grid-template-columns: 0.9fr 0.7fr 1.3fr; font-size: 15px; }
   .tiers-row > :nth-child(4) { display: none; }
   .tiers-row b { font-size: 18px; }
   .faq summary { font-size: 17px; }
   .faq details p { padding-right: 8px; font-size: 16px; }
-  .closing-stage .device { width: 150%; margin: -6% 0 -8% -25%; }
+  .closing-stage .device { width: 130%; margin: -4% 0 -10% -15%; }
   .closing-copy { padding: 0 20px 56px; }
   .foot-in { gap: 14px 20px; }
   .foot-links { margin-left: 0; gap: 18px; flex: 1; }
   .flow-side { position: static; order: -1; }
   .flow-phone { max-height: 300px; }
-  .flow-phone .device { width: 100%; margin: -10% 0 0; }
+  .flow-phone .device { width: 90%; margin: -6% 5% 0; }
   .flow-phone figcaption { display: none; }
   .tierbox { display: none; }
   .ladder { grid-template-columns: 1fr; border-bottom: 0; }

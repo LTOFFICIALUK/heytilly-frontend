@@ -61,7 +61,7 @@ const Floor = ({ shot, ringing, target }: { shot: ShotName; ringing: boolean; ta
       horizon = apply(H, 0, 4000)[1]
       const body = hull(meta.body.map(toPx))
       const small = W < 700
-      const step = small ? 0.2 : 0.17
+      const step = small ? 0.2 : 0.135
       const next: Dot[] = []
       for (let wy = -5.2; wy < 26; wy += step * (wy > 8 ? 2 : 1)) {
         for (let wx = -9; wx <= 9; wx += step * (wy > 8 ? 2 : 1)) {
@@ -110,15 +110,15 @@ const Floor = ({ shot, ringing, target }: { shot: ShotName; ringing: boolean; ta
         if (cw) {
           const dx = d.wx - cw[0]
           const dy = d.wy - cw[1]
-          touch = Math.exp(-(dx * dx + dy * dy) / 0.2)
+          touch = Math.exp(-(dx * dx + dy * dy) / 0.16)
         }
         const e = Math.min(1, wave + touch)
-        const size = Math.max(0.55, d.s * 0.0042) * (1 + e * 1.3)
-        const lift = (wave * 0.018 + touch * 0.05) * d.s
+        const size = Math.min(1.7, Math.max(0.5, d.s * 0.0026)) * (1 + wave * 0.9 + touch * 1.6)
+        const lift = wave * 0.016 * d.s
         const alpha = d.a * (0.2 + e * 0.8)
         if (e > 0.02) ctx.fillStyle = `rgba(${Math.round(255 + (ar - 255) * e)},${Math.round(255 + (ag - 255) * e)},${Math.round(255 + (ab - 255) * e)},${alpha})`
         else ctx.fillStyle = `rgba(255,255,255,${alpha})`
-        if (size < 1.1) ctx.fillRect(d.x - size, d.y - lift - size, size * 2, size * 2)
+        if (size < 0.8) ctx.fillRect(d.x - size, d.y - lift - size, size * 2, size * 2)
         else {
           ctx.beginPath()
           ctx.arc(d.x, d.y - lift, size, 0, 6.2832)

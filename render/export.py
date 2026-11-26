@@ -3,10 +3,21 @@ from PIL import Image
 R='/home/claude/dir-b/render/'
 out='/home/claude/dir-b/public/stage/'
 shots={}
+CROP={'front':(0.14,0.16,0.86,1.0),'close':(0.22,0.04,0.86,1.0)}
 for n in ('hero','front','close'):
     im=Image.open(R+n+'.png').convert('RGB')
-    im.save(out+n+'.avif',quality=62); im.save(out+n+'.webp',quality=86)
-    shots[n]=json.load(open(R+n+'.json'))
+    # clamp the near-black render noise to true black so the stage joins the page with no seam
+    im=im.point(lambda v: 0 if v < 5 else int((v - 5) * 255 / 250))
+    m=json.load(open(R+n+'.json'))
+    # crop the secondary angles in to the phone and renormalise the corner data
+    x0,y0,x1,y1=CROP.get(n,(0,0,1,1))
+    W,H=im.size
+    im=im.crop((round(x0*W),round(y0*H),round(x1*W),round(y1*H)))
+    f=lambda p:[round((p[0]-x0)/(x1-x0),6),round((p[1]-y0)/(y1-y0),6)]
+    for k in ('screen','mirror','body'): m[k]=[f(p) for p in m[k]]
+    m['floor']=[[a,f(b)] for a,b in m['floor']]; m['base']=f(m['base']); m['w'],m['h']=im.size
+    im.save(out+n+'.avif',quality=80); im.save(out+n+'.webp',quality=90)
+    shots[n]=m
 toks={}
 for n in ('token-a','token-b','token-c'):
     im=Image.open(R+n+'.png').convert('RGBA')

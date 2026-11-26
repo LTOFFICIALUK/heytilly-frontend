@@ -189,7 +189,7 @@ def token(name, rx, rz):
     root = bpy.data.objects.new("root", None); scene.collection.objects.link(root)
     # annulus rim: outer cylinder with the face cut through, so the real logo shows from the page
     bm = bmesh.new()
-    seg = 96; ro, ri, t = 1.0, 0.82, 0.18
+    seg = 96; ro, ri, t = 1.0, 0.8, 0.26
     rings = []
     for r, y in ((ro, -t/2), (ri, -t/2), (ri, t/2), (ro, t/2)):
         rings.append([bm.verts.new((r * math.cos(2*math.pi*i/seg), y, r * math.sin(2*math.pi*i/seg))) for i in range(seg)])
@@ -205,6 +205,7 @@ def token(name, rx, rz):
     ring.parent = root
     root.rotation_euler = (math.radians(rx), 0, math.radians(rz))
     bpy.context.view_layer.update()
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.42, 0.43, 0.46, 1)
     area("key", (-2.5, -4, 3.5), (0, 0, 0), 3, 420)
     area("fill", (1.5, -6, -1.0), (0, 0, 0), 5, 380)
     area("top", (0, -1.5, 5), (0, 0, 0), 4, 500)

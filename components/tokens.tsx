@@ -12,14 +12,14 @@ import type { HotCoin } from "./use-hot"
 type Slot = { x: number; y: number; size: number; depth: "far" | "mid" | "near"; rim: TokenName; tag?: "r" | "l"; phone?: boolean }
 
 const SLOTS: Slot[] = [
-  { x: 84, y: 22, size: 104, depth: "mid", rim: "token-a", tag: "r", phone: true },
-  { x: 41, y: 17, size: 54, depth: "far", rim: "token-b" },
-  { x: 91.5, y: 63, size: 190, depth: "near", rim: "token-c" },
-  { x: 36.5, y: 55, size: 84, depth: "mid", rim: "token-b", tag: "l" },
-  { x: 73, y: 9, size: 46, depth: "far", rim: "token-c" },
+  { x: 84, y: 21, size: 104, depth: "mid", rim: "token-a", tag: "r", phone: true },
+  { x: 41, y: 15, size: 54, depth: "far", rim: "token-b" },
+  { x: 93, y: 62, size: 190, depth: "near", rim: "token-c" },
+  { x: 31, y: 85, size: 84, depth: "mid", rim: "token-b", tag: "r" },
+  { x: 73, y: 6.5, size: 46, depth: "far", rim: "token-c" },
   { x: 97, y: 36, size: 58, depth: "far", rim: "token-a" },
-  { x: 8, y: 13, size: 150, depth: "near", rim: "token-a", phone: true },
-  { x: 62, y: 86, size: 60, depth: "mid", rim: "token-c" },
+  { x: 2.5, y: 90, size: 170, depth: "near", rim: "token-a" },
+  { x: 14, y: 16, size: 64, depth: "mid", rim: "token-c", phone: true },
 ]
 const SHIFT = { far: 10, mid: 26, near: 58 }
 

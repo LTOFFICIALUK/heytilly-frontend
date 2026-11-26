@@ -1,15 +1,10 @@
 import type { Metadata, Viewport } from "next"
-import { Funnel_Display, Funnel_Sans, Red_Hat_Mono } from "next/font/google"
 import { BRAND, STORE } from "../config/brand"
 import Nav from "../components/nav"
 import Footer from "../components/footer"
 import TabBar from "../components/tabbar"
 import Talk from "../components/talk"
 import "./globals.css"
-
-const display = Funnel_Display({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--f-display", display: "swap" })
-const text = Funnel_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--f-text", display: "swap" })
-const mono = Red_Hat_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--f-mono", display: "swap" })
 
 const image = "/og-heymia-the-call-1200x630.png"
 const title = "HeyMia. Your coin hits the level, Mia calls you."
@@ -36,9 +31,11 @@ export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark", 
 const INIT = `(function(){try{var c=localStorage.getItem('${STORE.colourway}');document.documentElement.dataset.cw=(c==='mint'||c==='lilac')?c:'lilac'}catch(e){document.documentElement.dataset.cw='lilac'}})();`
 
 const RootLayout = ({ children }: { children: React.ReactNode }) => (
-  <html lang="en" data-cw="lilac" className={`${display.variable} ${text.variable} ${mono.variable}`} suppressHydrationWarning>
+  <html lang="en" data-cw="lilac" suppressHydrationWarning>
     <head>
       <script dangerouslySetInnerHTML={{ __html: INIT }} />
+      <link rel="preload" href="/fonts/funnel-display.woff2" as="font" type="font/woff2" crossOrigin="" />
+      <link rel="preload" href="/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossOrigin="" />
     </head>
     <body>
       <div className="shell">
