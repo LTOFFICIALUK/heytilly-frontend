@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", site: `@${BRAND.x}`, title: BRAND.name, description: BRAND.description, images: [image] },
 }
 
-export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark", width: "device-width", initialScale: 1 }
+export const viewport: Viewport = { themeColor: "#000000", colorScheme: "dark", width: "device-width", initialScale: 1, viewportFit: "cover" }
 
 // Sets the saved accent colourway before first paint.
 const INIT = `(function(){try{var c=localStorage.getItem('${STORE.colourway}');document.documentElement.dataset.cw=(c==='mint'||c==='lilac')?c:'lilac'}catch(e){document.documentElement.dataset.cw='lilac'}})();`

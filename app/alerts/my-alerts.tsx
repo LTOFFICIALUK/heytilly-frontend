@@ -11,6 +11,7 @@ import { useGoodCoins } from "../../components/coin-check"
 import TimePick from "../../components/time-pick"
 import { sampleData } from "./sample"
 import MinutesGauge from "../../components/minutes-gauge"
+import SaveMia, { miaSaved } from "../../components/save-mia"
 import { minutesFrom } from "../../lib/tier"
 import { TalkButton } from "../../components/talk"
 
@@ -72,6 +73,24 @@ const MyAlerts = () => {
   const hot = useGoodCoins(allHot, srcOf)
   const [sample, setSample] = useState(false)
   const [sampled, setSampled] = useState(false)
+  const [saveOpen, setSaveOpen] = useState(false)
+  useEffect(() => {
+    let hidden = false
+    try {
+      hidden = localStorage.getItem("heymia-save-skipped") === "1"
+    } catch {
+      hidden = false
+    }
+    setSaveOpen(!hidden && !miaSaved())
+  }, [])
+  const skipSave = () => {
+    setSaveOpen(false)
+    try {
+      localStorage.setItem("heymia-save-skipped", "1")
+    } catch {
+      // hidden for this visit
+    }
+  }
   const [ready, setReady] = useState(false)
   const [signedIn, setSignedIn] = useState(false)
   const [user, setUser] = useState<User | null>(null)
@@ -295,6 +314,8 @@ const MyAlerts = () => {
         </div>
       </div>
 
+      {saveOpen ? <SaveMia onSkip={skipSave} /> : null}
+
       <div className="tabs" role="tablist">
         {(["live", "calls", "history", "settings"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} type="button" onClick={() => setTab(t)}>
@@ -449,7 +470,7 @@ const MyAlerts = () => {
               {user.stopped ? "Turn back on" : "Stop everything"}
             </button>
           </div>
-          {user.callerNumber ? <p className="muted small">Mia calls from {user.callerNumber}. <a href="/api/contact.vcf">Save it to contacts</a> and allow it in Focus so it rings through.</p> : null}
+<a className="link" href="/api/contact.vcf">Save Mia to your contacts</a>
           <button className="link" type="button" onClick={async () => { if (!sample) await fetch("/api/logout", { method: "POST" }); window.location.href = sample ? "/alerts" : "/" }}>{sample ? "Leave sample" : "Sign out"}</button>
         </div>
       ) : null}

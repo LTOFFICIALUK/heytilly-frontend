@@ -11,6 +11,7 @@ import CallScreen from "../../components/call-screen"
 import { CoinImg } from "../../components/coin"
 import { usd, price, compact } from "../../lib/fmt"
 import { capLabel, checkLevel } from "../../lib/level"
+import SaveMia from "../../components/save-mia"
 
 type Coin = { ca: string; ticker: string; name: string; priceUsd: number | null; marketCap: number | null; image?: string | null }
 type TierInfo = { tier?: { name?: string; allowanceLabel?: string }; held?: number; remaining?: number; limit?: number; window?: string; mintSet?: boolean; wallet?: string | null }
@@ -352,7 +353,7 @@ const SetAlert = () => {
                   <img src="/phantom.svg" alt="" width={20} height={20} /> Holder? Link Phantom for more alerts
                 </button>
               )}
-              <p className="muted small">Save Mia’s number and allow it in Focus so her call rings through: <a href="/api/contact.vcf">add Mia to contacts</a>.</p>
+<SaveMia className="in-panel" />
             </>
           ) : null}
 

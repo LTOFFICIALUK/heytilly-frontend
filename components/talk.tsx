@@ -5,6 +5,7 @@ import { CONSENT_YOU } from "../config/brand"
 import { apiSend } from "../lib/api"
 import CountrySelect, { type Country } from "./country-select"
 import { Mark } from "./marks"
+import SaveMia from "./save-mia"
 import MinutesGauge from "./minutes-gauge"
 import { minutesFrom, refillWord, type Minutes } from "../lib/tier"
 
@@ -78,7 +79,7 @@ const Talk = () => {
   const callFirst = !countries.find((c) => c.iso === iso)?.local
 
   const ring = async () => {
-    if (sample) return setError("Sample view. No call was placed.")
+    if (sample) return setStep("ringing")
     setBusy(true)
     setError("")
     const r = await apiSend("talk", {})
@@ -190,7 +191,7 @@ const Talk = () => {
         {step === "ringing" ? (
           <>
             <div className="ringing-row" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-            <button className="btn ghost block" type="button" onClick={close}>Done</button>
+            <SaveMia onSkip={close} skipLabel="Skip for now" />
           </>
         ) : null}
 

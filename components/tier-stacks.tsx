@@ -48,15 +48,35 @@ const TierStacks = ({ current, tiers = TIERS }: { current?: string | null; tiers
         )
       })}
     </ol>
+    {/* handsets: the same stacks as rows, each figure set large beside its stack */}
     <ul className="tier-list">
-      {tiers.map((t) => (
-        <li key={t.name} className={current === t.name ? "on" : ""}>
-          <b>{t.name}</b>
-          <span className="num">{t.held ? `Hold ${compact(t.held)}` : "No wallet"}</span>
-          <span>{t.alerts} {t.alerts === 1 ? "alert" : "alerts"} {per(t.alertsPer)}</span>
-          <span>{t.minutes} min with Mia {per(t.minutesPer)}</span>
-        </li>
-      ))}
+      {tiers.map((t, i) => {
+        const s = STACKS[i]
+        const W = 92
+        const H = (W * s.h) / s.w
+        const [tl, , br, bl] = s.face
+        const face = { left: `${bl[0] * 100}%`, top: `${tl[1] * 100}%`, width: `${(br[0] - bl[0]) * 100}%`, height: `${(bl[1] - tl[1]) * 100}%` }
+        return (
+          <li key={t.name} className={current === t.name ? "on" : ""}>
+            <span className="tl-pic" style={{ width: W, height: Math.round((s.base[1] - s.crown[1]) * H + 34) }} aria-hidden="true">
+              <span className="tl-img" style={{ width: W, height: H, top: Math.round(-s.crown[1] * H + 10) }}>
+                <picture>
+                  <source srcSet={`/stage/stack-${i + 1}.avif`} type="image/avif" />
+                  <img src={`/stage/stack-${i + 1}.webp`} alt="" width={s.w} height={s.h} loading="lazy" decoding="async" />
+                </picture>
+                <span className="stack-mark" style={face}><Mark size={40} preserveAspectRatio="none" aria-label={undefined} role="presentation" /></span>
+              </span>
+            </span>
+            <span className="tl-name">
+              <b>{t.name}</b>
+              <small className="num">{t.held ? `Hold ${compact(t.held)}` : "No wallet"}</small>
+              {current === t.name ? <em>Your tier</em> : null}
+            </span>
+            <span className="tl-fig"><b className="num">{t.alerts}</b><i>{t.alerts === 1 ? "alert" : "alerts"} {per(t.alertsPer)}</i></span>
+            <span className="tl-fig"><b className="num">{t.minutes}</b><i>min {per(t.minutesPer)}</i></span>
+          </li>
+        )
+      })}
     </ul>
   </div>
 )
