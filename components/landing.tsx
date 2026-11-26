@@ -2,18 +2,21 @@
 
 import Link from "next/link"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { BRAND, TIERS } from "../config/brand"
-import { clock, compact, pct, usd } from "../lib/fmt"
-import { buildAsks, buildCall, pickExample, type Turn } from "../lib/script"
+import { BRAND } from "../config/brand"
+import { clock, pct, usd } from "../lib/fmt"
+import { buildAsks, buildCall, buildChat, pickExample, pickMover, type Turn } from "../lib/script"
 import CallScreen from "./call-screen"
 import { CoinImg, SolMark, coinSrc } from "./coin"
 import { useGoodCoins } from "./coin-check"
 import Device from "./device"
 import Floor from "./floor"
+import Keypad from "./keypad"
 import QuickSet, { type QuickCoin } from "./quick-set"
 import { TalkButton } from "./talk"
+import TierStacks from "./tier-stacks"
 import Tokens from "./tokens"
 import { useHot, type HotCoin } from "./use-hot"
+import { prettyLine, useLine } from "./use-status"
 
 const CHAPTERS = [
   { id: "ring", title: "", body: "" },
@@ -21,15 +24,6 @@ const CHAPTERS = [
   { id: "ask", title: "Then you just talk.", body: "She stays on the line. Ask what you'd ask a friend who's watching the chart for you." },
   { id: "reply", title: "She answers with live numbers.", body: "Mia reads the market while you're talking. Market cap, price, volume and the move, as they are right now." },
   { id: "next", title: "Set the next alert by saying it.", body: "Tell her a level. She sets it before you hang up, and rings again when it hits." },
-]
-
-const FAQ = [
-  { q: "Is this a real phone call?", a: "Yes. Your phone rings like any other call. Pick up and Mia is on the line, talking and listening in real time." },
-  { q: "Which coins can Mia watch?", a: "Any Solana coin with a live pair on DexScreener. Search by ticker or name, or paste the contract address." },
-  { q: "What can I ask her?", a: "Anything about the coin's numbers: market cap, price, volume and how it has moved. You can also set a new alert or switch to texts, just by saying it." },
-  { q: "Does Mia give financial advice?", a: "She reads you the numbers and keeps you company on the chart. What you do with them is always your call." },
-  { q: "What does it cost?", a: "One alert a week is free, with no wallet needed. Holders get more alerts. Linking Phantom is a signed message, never a transaction." },
-  { q: "How do I stop the calls?", a: "Press 9 during a call, reply STOP to a text, or use Stop everything in your settings. It takes effect straight away." },
 ]
 
 const useChapter = (count: number) => {
@@ -92,6 +86,14 @@ const Landing = () => {
   }, [example, quick])
 
   const [ask, setAsk] = useState(0)
+  const line = useLine()
+  // the chat example holds one coin for the visit, like the call example
+  const [moverCa, setMoverCa] = useState<string | null>(null)
+  useEffect(() => {
+    if (!moverCa && exampleCa && coins.length) setMoverCa(pickMover(coins, exampleCa)?.ca ?? exampleCa)
+  }, [coins, exampleCa, moverCa])
+  const mover = useMemo(() => coins.find((c) => c.ca === moverCa) ?? null, [coins, moverCa])
+  const chat = useMemo(() => (mover ? buildChat(mover) : []), [mover])
   // floating tokens: everything but the example coin (the hot list is already de-duplicated)
   const floaters = useMemo(() => coins.filter((c) => c.ca !== exampleCa), [coins, exampleCa])
   const board = coins.slice(0, 7)
@@ -222,43 +224,61 @@ const Landing = () => {
         </div>
       </section>
 
+      <section className="band talk-band" id="talk">
+        <div className="talk-grid">
+          <div className="talk-stage">
+            <Device shot="talk">
+              <CallScreen mode={mover ? "live" : "idle"} idleLine="Live prices are loading." coin={mover} turns={chat} stamp={at ? `Example chat. DexScreener prices at ${clock(at)}.` : ""} />
+            </Device>
+          </div>
+          <div className="talk-copy">
+            <h2>Talk to Mia whenever you like.</h2>
+            <p className="lede">Mia is a character you can get on the phone and chat to. Ask what's moving, talk a coin through, or set an alert out loud. You don't need an alert to hear from her.</p>
+            <ul className="talk-points">
+              <li>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 12h2M8 8v8M12 5v14M16 9v6M20 11v2" /></svg>
+                <p><b>She talks back.</b> A real two-way call, in real time.</p>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 3 7-8M15 7h5v5" /></svg>
+                <p><b>She reads the market.</b> Every answer uses the numbers as they are that second.</p>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5" /><path d="M5 20a7 7 0 0 1 14 0" /></svg>
+                <p><b>She knows you.</b> Mia remembers your name and what you asked last time.</p>
+              </li>
+            </ul>
+            <div className="talk-act">
+              <TalkButton />
+              {line ? (
+                <a className="talk-line" href={`tel:${line}`} aria-label={`Call Mia on ${prettyLine(line)}`}>
+                  <small>Or ring her line</small>
+                  <span className="num">{prettyLine(line)}</span>
+                </a>
+              ) : (
+                <p className="talk-note">Mia rings your phone in a few seconds.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="band tiers-band" id="holders">
         <div className="band-head">
           <h2>Hold more, hear from Mia more.</h2>
           <p className="lede">Everyone starts with one alert a week. Holders get a bigger allowance, read from Phantom with a signed message.</p>
         </div>
-        <div className="tiers" role="table" aria-label="Holder tiers">
-          <div className="tiers-row tiers-head" role="row">
-            <span role="columnheader">Tier</span><span role="columnheader">Hold</span><span role="columnheader">Alerts</span><span role="columnheader">Also</span>
-          </div>
-          {TIERS.map((t) => (
-            <div key={t.name} className="tiers-row" role="row">
-              <b role="cell">{t.name}</b>
-              <span role="cell" className="num">{t.held ? compact(t.held) : "0"}</span>
-              <span role="cell">{t.allowance}</span>
-              <span role="cell" className="tiers-extra">{t.extra}</span>
-            </div>
-          ))}
-        </div>
+        <TierStacks />
         <Link className="tlink" href="/holders">See your tier</Link>
       </section>
 
       <section className="band faq-band" id="faq">
         <h2>Good to know.</h2>
-        <div className="faq">
-          {FAQ.map((f) => (
-            <details key={f.q}>
-              <summary>
-                <span>{f.q}</span>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-              </summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </div>
+        <Keypad />
       </section>
 
       <section className="closing">
+        <Floor shot="close" ringing={Boolean(example)} target=".device" />
         <div className="closing-stage">
           <Device shot="close">
             <CallScreen mode={example ? "ringing" : "idle"} idleLine="Live prices are loading." coin={example} reason={call ? `Past your ${call.levelLabel} level` : ""} stats={stats} />

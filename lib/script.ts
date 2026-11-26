@@ -66,3 +66,23 @@ export const buildAsks = (coin: ScriptCoin): { q: string; a: string; reads: stri
 // The coin the examples use: the first hot coin that is moving up, with volume.
 export const pickExample = <T extends ScriptCoin>(coins: T[]): T | null =>
   coins.find((c) => c.marketCap && c.volume24h && c.change1h != null && c.change1h >= 0.5) ?? coins.find((c) => c.marketCap && c.volume24h) ?? coins[0] ?? null
+
+// A free-form chat, for the "talk to Mia" example: what she says when you ask what's moving.
+// Picks the strongest riser on the hot list so every number is live and reads well out loud.
+export const pickMover = <T extends ScriptCoin>(coins: T[], skip?: string | null): T | null => {
+  const pool = coins.filter((c) => c.ca !== skip && c.marketCap && c.volume24h)
+  const hour = pool.filter((c) => c.change1h != null && c.change1h >= 0.5).sort((a, b) => (b.change1h ?? 0) - (a.change1h ?? 0))[0]
+  const day = pool.filter((c) => c.change24h != null && c.change24h >= 0.5).sort((a, b) => (b.change24h ?? 0) - (a.change24h ?? 0))[0]
+  return hour ?? day ?? pool[0] ?? null
+}
+
+export const buildChat = (coin: ScriptCoin): Turn[] => {
+  const t = `$${coin.ticker}`
+  const up1h = coin.change1h != null && coin.change1h >= 0.5
+  const up24h = coin.change24h != null && coin.change24h >= 0.5
+  const move = up1h ? `${t} is up ${spokenPct(coin.change1h)} this hour.` : up24h ? `${t} is up ${spokenPct(coin.change24h)} on the day.` : `${t} has ${spoken(coin.volume24h)} dollars traded today.`
+  return [
+    { role: "you", text: "Hey Mia, what's moving?" },
+    { role: "mia", text: `Hey! ${move} It's at ${spoken(coin.marketCap)} market cap.` },
+  ]
+}
