@@ -1,4 +1,4 @@
-const x = process.env.NEXT_PUBLIC_X || "heytilly"
+const x = (process.env.NEXT_PUBLIC_X || "heytillyfun").replace(/^@/, "")
 
 export const BRAND = {
   name: "HeyTilly",

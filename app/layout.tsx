@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     url: BRAND.url,
     images: [{ url: image, width: 1200, height: 630, alt: "A phone on a black stage with an incoming call from Tilly" }],
   },
-  twitter: { card: "summary_large_image", site: `@${BRAND.x}`, title: BRAND.name, description: BRAND.description, images: [image] },
+  twitter: { card: "summary_large_image", site: `@${BRAND.x}`, creator: `@${BRAND.x}`, title: BRAND.name, description: BRAND.description, images: [image] },
 }
 
 const DIR_SCRIPT = `(function(){try{var T={lilac:'#B9A2FF',rose:'#FF9CC9',ice:'#8FD8FF',gold:'#F4C56B'};var D={a:['lilac','rose'],b:['lilac','ice'],c:['lilac','gold']};var p=new URLSearchParams(location.search);var v=(p.get('v')||'a').toLowerCase();if(!D[v])v='a';var t=(p.get('tone')||'').toLowerCase();if(D[v].indexOf(t)<0)t=D[v][0];var e=document.documentElement;e.setAttribute('data-dir',v);e.style.setProperty('--accent',T[t]);}catch(_){}})();`
