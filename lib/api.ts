@@ -1,4 +1,4 @@
-export const AWAY = "We can't reach Mia's line right now. Give it a minute and try again."
+export const AWAY = "We can't reach Tilly's line right now. Give it a minute and try again."
 
 export const apiSend = async (path: string, body?: unknown, method = "POST") => {
   try {

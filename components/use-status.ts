@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 
-// Mia's own line, when the server has one to give (E.164). Null until then.
+// Tilly's own line, when the server has one to give (E.164). Null until then.
 export const useLine = () => {
   const [line, setLine] = useState<string | null>(null)
   useEffect(() => {

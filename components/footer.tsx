@@ -8,10 +8,10 @@ import { Mark, Wordmark } from "./marks"
 const Footer = () => {
   const [copied, setCopied] = useState(false)
 
-  // HeyMia has one colour. Clear the choice an earlier version of the site may have stored.
+  // HeyTilly has one colour. Clear the choice an earlier version of the site may have stored.
   useEffect(() => {
     try {
-      localStorage.removeItem("heymia-colourway")
+      localStorage.removeItem("heytilly-colourway")
     } catch {
       // nothing stored
     }
@@ -30,7 +30,7 @@ const Footer = () => {
   return (
     <footer className="foot">
       <div className="foot-in">
-        <Link href="/" className="brand foot-brand" aria-label="HeyMia home">
+        <Link href="/" className="brand foot-brand" aria-label="HeyTilly home">
           <Mark size={18} />
           <Wordmark height={15} />
         </Link>
@@ -46,9 +46,14 @@ const Footer = () => {
               )}
             </button>
           </div>
-        ) : null}
+        ) : (
+          <div className="foot-ca foot-ca-pending">
+            <span className="foot-label">${BRAND.ticker} CA</span>
+            <code>pending — live at launch</code>
+          </div>
+        )}
         <nav className="foot-links" aria-label="Footer">
-          <a href={BRAND.xUrl} target="_blank" rel="noreferrer" aria-label="HeyMia on X">
+          <a href={BRAND.xUrl} target="_blank" rel="noreferrer" aria-label="HeyTilly on X">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.7 8 10.3h-6.2l-4.9-6.4L5.400 21H2.300l7.200-8.300L1.800 3h6.400l4.400 5.800zm-1.100 16.200h1.700L7.400 4.700H5.600z" /></svg>
             <span>@{BRAND.x}</span>
           </a>

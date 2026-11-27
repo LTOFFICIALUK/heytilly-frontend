@@ -1,5 +1,5 @@
 // Read-only market data straight from DexScreener's public API.
-// Used by the API proxy for the hot list and coin search when the HeyMia server can't be reached.
+// Used by the API proxy for the hot list and coin search when the HeyTilly server can't be reached.
 // Real data only. Cached for 45 seconds.
 
 export type DexCoin = {

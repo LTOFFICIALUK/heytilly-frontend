@@ -1,4 +1,4 @@
-/* HeyMia, direction B "The call". Design file: black stage, one accent (Lilac #B9A2FF), hardware-launch finish.
+/* HeyTilly, direction B "The call". Design file: black stage, one accent (Lilac #B9A2FF), hardware-launch finish.
    Type: Funnel Display (display), Funnel Sans (text), Red Hat Mono (figures).
    Accent is used on the call screen and key actions only. Green marks a rise. */
 
@@ -259,7 +259,7 @@ ul { padding: 0; list-style: none; }
 .ask-stage { position: relative; display: flex; justify-content: center; overflow: hidden; }
 .ask-stage .device { width: 118%; flex: none; margin: -4% 0 -8%; }
 
-/* talk to Mia */
+/* talk to Tilly */
 .talk-grid { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 72px); align-items: center; }
 .talk-stage { position: relative; display: flex; justify-content: center; overflow: hidden; min-width: 0; }
 .talk-stage .device { width: 124%; flex: none; margin: -12% 0 -16%; }
@@ -321,7 +321,7 @@ ul { padding: 0; list-style: none; }
 .sheet .mins-note { display: none; }
 .sheet .sample-bar { margin-bottom: 18px; }
 
-/* save Mia to your contacts: a small incoming call from Mia, and one tap */
+/* save Tilly to your contacts: a small incoming call from Tilly, and one tap */
 .save { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 22px; align-items: center; padding: 18px; border-radius: 20px; background: var(--s1); box-shadow: inset 0 0 0 1px var(--line); text-align: left; }
 .save-phone { width: 132px; height: 232px; border-radius: 24px; background: #050506; box-shadow: inset 0 0 0 1.5px #3a3a40, 0 0 0 3px #101012; overflow: hidden; }
 .save-screen { width: 320px; height: 698px; transform: scale(0.4125); transform-origin: 0 0; pointer-events: none; }
@@ -340,7 +340,7 @@ ul { padding: 0; list-style: none; }
 .sheet .save { background: var(--s2); margin-top: 4px; }
 .save.in-panel { margin-top: 16px; background: var(--s2); }
 
-/* good to know: a keypad. Press a key, Mia answers. */
+/* good to know: a keypad. Press a key, Tilly answers. */
 .faq-band { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr); gap: 28px 64px; align-items: start; }
 .faq-band h2 { grid-column: 1; }
 .faq-pad { display: contents; }
@@ -348,8 +348,8 @@ ul { padding: 0; list-style: none; }
 .pad-read p { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 10px; }
 .pad-read p span { font-family: var(--mono); font-size: 12px; color: var(--mute); line-height: 28px; }
 .pad-read .you { font-size: 19px; line-height: 28px; color: var(--mute); }
-.pad-read .mia { font-family: var(--display); font-weight: 500; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.3; letter-spacing: -0.02em; text-wrap: pretty; animation: cap-in 0.35s ease both; }
-.pad-read .mia span { color: var(--accent); line-height: clamp(27px, 2.56vw, 37px); }
+.pad-read .tilly { font-family: var(--display); font-weight: 500; font-size: clamp(22px, 2.1vw, 30px); line-height: 1.3; letter-spacing: -0.02em; text-wrap: pretty; animation: cap-in 0.35s ease both; }
+.pad-read .tilly span { color: var(--accent); line-height: clamp(27px, 2.56vw, 37px); }
 .pad { grid-column: 2; grid-row: 1 / span 2; justify-self: end; width: 100%; max-width: 520px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(6px, 1vw, 14px); }
 .pad-key { position: relative; display: block; aspect-ratio: 1; border-radius: 24%; transition: transform 0.12s ease; }
 .pad-key:active { transform: scale(0.965); }
@@ -513,7 +513,7 @@ ul { padding: 0; list-style: none; }
 .calls li.open .call-chev { transform: rotate(180deg); }
 .calls .transcript { max-width: none; margin: 0 0 20px 56px; padding: 18px 20px; border-radius: 18px; background: var(--s1); gap: 14px; }
 .transcript p { font-size: 17px; }
-.transcript p.mia span { color: var(--accent); }
+.transcript p.tilly span { color: var(--accent); }
 .picker-k { font-size: 13px; color: var(--mute); margin-right: auto; }
 .picker-btn .num { margin-right: 10px; font-size: 16px; }
 .quiet .picker-pop li button { justify-content: flex-start; }
@@ -801,3 +801,54 @@ ul { padding: 0; list-style: none; }
   .cs-wave i { transform: scaleY(calc(var(--h) * 0.9)); }
   .tok { transform: none; }
 }
+
+/* ---------- design directions (?v=a|b|c) ---------- */
+/* A shared ambient layer sits behind the floor. Direction A keeps the pure stage.
+   B lays sonar rings out from the phone; C washes a warm vertical beam behind it. */
+.ambient { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+html[data-dir="b"] .ambient {
+  background: repeating-radial-gradient(circle at 64% 45%, transparent 0 44px, color-mix(in srgb, var(--accent) 15%, transparent) 45px 46px, transparent 47px 96px);
+  -webkit-mask-image: radial-gradient(circle at 64% 45%, #000 0 42%, transparent 72%);
+  mask-image: radial-gradient(circle at 64% 45%, #000 0 42%, transparent 72%);
+  transform-origin: 64% 45%;
+  animation: sonar 6.5s ease-in-out infinite;
+  opacity: 0.6;
+}
+@keyframes sonar { 0%, 100% { transform: scale(1); opacity: 0.42; } 50% { transform: scale(1.06); opacity: 0.72; } }
+html[data-dir="c"] .ambient {
+  background:
+    radial-gradient(58% 76% at 64% 6%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 68%),
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, transparent), transparent 46%);
+}
+html[data-dir="c"] .ambient::before {
+  content: ""; position: absolute; inset: 0;
+  background-image: repeating-linear-gradient(90deg, color-mix(in srgb, var(--accent) 5%, transparent) 0 1px, transparent 1px 72px);
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 40% 72%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 40% 72%, transparent);
+  opacity: 0.5;
+}
+@media (max-width: 899px) {
+  html[data-dir="b"] .ambient { background: repeating-radial-gradient(circle at 50% 42%, transparent 0 30px, color-mix(in srgb, var(--accent) 15%, transparent) 31px 32px, transparent 33px 68px); -webkit-mask-image: radial-gradient(circle at 50% 42%, #000 0 36%, transparent 74%); mask-image: radial-gradient(circle at 50% 42%, #000 0 36%, transparent 74%); transform-origin: 50% 42%; }
+  html[data-dir="c"] .ambient { background: radial-gradient(70% 60% at 50% 2%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 66%); }
+}
+
+/* ---------- direction switcher (review only; hidden on the live site) ---------- */
+.switch { position: fixed; z-index: 90; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); width: min(272px, calc(100vw - 32px)); background: rgba(12, 12, 14, 0.92); backdrop-filter: blur(14px); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6); overflow: hidden; font-family: var(--body); }
+.switch-tab { display: flex; align-items: center; gap: 9px; width: 100%; padding: 12px 15px; color: var(--text); font-weight: 600; font-size: 14px; }
+.switch-dot { width: 11px; height: 11px; border-radius: 50%; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12); }
+.switch-body { border-top: 1px solid var(--line); padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+.switch-row { padding: 9px 9px; border-radius: 11px; }
+.switch-row:hover { background: rgba(255, 255, 255, 0.04); }
+.switch-name { display: flex; flex-direction: column; gap: 1px; margin-bottom: 8px; }
+.switch-name b { font-size: 13.5px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+.switch-name small { font-size: 11.5px; color: var(--faint); }
+.switch-tones { display: flex; gap: 6px; }
+.switch-chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 7px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); border: 1px solid transparent; color: var(--mute); font-size: 12px; text-transform: capitalize; text-decoration: none; }
+.switch-chip span { width: 11px; height: 11px; border-radius: 50%; }
+.switch-chip:hover { color: var(--text); }
+.switch-chip.active { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.switch:not(.on) { width: auto; }
+.switch:not(.on) .switch-body { display: none; }
+@media (max-width: 899px) { .switch { bottom: calc(70px + env(safe-area-inset-bottom)); } }
+
+.foot-ca-pending code { color: var(--faint); }

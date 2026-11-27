@@ -101,13 +101,13 @@ const QuickSet = ({ coin, onCoin }: { coin: QuickCoin | null; onCoin: (c: QuickC
           <input id="qs-level" className="qs-input num" inputMode="decimal" maxLength={24} value={level} onChange={(e) => setLevel(e.target.value)} placeholder="5M" autoComplete="off" aria-invalid={!checked.ok && Boolean(checked.message)} aria-describedby="qs-level-help" />
         </div>
         <p id="qs-level-help" className={!checked.ok && checked.message ? "field-help bad" : "field-help"} role={!checked.ok && checked.message ? "alert" : undefined}>
-          {checked.ok ? `Mia ${via === "sms" ? "texts" : "calls"} when it goes up to ${checked.label}.` : checked.message || "Shorthand works: 500K, 2M, 1.5B."}
+          {checked.ok ? `Tilly ${via === "sms" ? "texts" : "calls"} when it goes up to ${checked.label}.` : checked.message || "Shorthand works: 500K, 2M, 1.5B."}
         </p>
       </div>
       <div className="qs-row">
         <span className="qs-k" id="qs-via">Reach me by</span>
         <div className="seg" role="radiogroup" aria-labelledby="qs-via">
-          <button type="button" role="radio" aria-checked={via === "call"} className={via === "call" ? "on" : ""} onClick={() => setVia("call")}>Call from Mia</button>
+          <button type="button" role="radio" aria-checked={via === "call"} className={via === "call" ? "on" : ""} onClick={() => setVia("call")}>Call from Tilly</button>
           <button type="button" role="radio" aria-checked={via === "sms"} className={via === "sms" ? "on" : ""} onClick={() => setVia("sms")}>Text</button>
         </div>
       </div>

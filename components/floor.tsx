@@ -5,7 +5,7 @@ import { apply, homography, hull, inside, invert, type Pt } from "../lib/homogra
 import { SHOTS, type ShotName } from "./shots"
 
 // The stage floor: a field of fine points lying on the same floor plane as the render,
-// projected with the render's camera. When Mia rings, the ring travels out across the floor
+// projected with the render's camera. When Tilly rings, the ring travels out across the floor
 // from the foot of the phone. The floor also lifts exactly under the cursor, and above the
 // horizon rings of points travel out from the cursor through the air.
 type Dot = { wx: number; wy: number; x: number; y: number; s: number; r: number; a: number }

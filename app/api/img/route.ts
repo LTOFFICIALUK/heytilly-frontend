@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server"
 const HOSTS = new Set(["cdn.dexscreener.com", "dd.dexscreener.com", "ipfs.io", "pump.mypinata.cloud", "gateway.pinata.cloud", "arweave.net"])
 
 const PIXEL = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==", "base64")
-const blank = () => new NextResponse(PIXEL, { headers: { "content-type": "image/png", "cache-control": "public, max-age=300", "x-heymia-art": "none" } })
+const blank = () => new NextResponse(PIXEL, { headers: { "content-type": "image/png", "cache-control": "public, max-age=300", "x-heytilly-art": "none" } })
 
 export const GET = async (request: NextRequest) => {
   const raw = request.nextUrl.searchParams.get("u") ?? ""

@@ -5,7 +5,7 @@ import { useImageOk } from "./coin-check"
 
 type Coin = { ca: string; ticker: string; image?: string | null }
 
-// the site's own art (HeyMia's coin) is served as it is; every other logo comes through the image proxy
+// the site's own art (HeyTilly's coin) is served as it is; every other logo comes through the image proxy
 const own = (coin: Coin) => Boolean(coin.image && coin.image.startsWith("/"))
 export const coinSrc = (coin: Coin) => (own(coin) ? (coin.image as string) : `/api/img?u=${encodeURIComponent(coinImage(coin))}`)
 export const monogram = (ticker: string) => ticker.replace(/[^a-z0-9]/gi, "").slice(0, 2).toUpperCase() || "?"

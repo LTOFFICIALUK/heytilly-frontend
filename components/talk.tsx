@@ -5,13 +5,13 @@ import { CONSENT_YOU } from "../config/brand"
 import { apiSend } from "../lib/api"
 import CountrySelect, { type Country } from "./country-select"
 import { Mark } from "./marks"
-import SaveMia from "./save-mia"
+import SaveTilly from "./save-tilly"
 import MinutesGauge from "./minutes-gauge"
 import { minutesFrom, refillWord, type Minutes } from "../lib/tier"
 
-// "Call me now": phone, code, then Mia rings you for a free-form chat (POST /talk).
+// "Call me now": phone, code, then Tilly rings you for a free-form chat (POST /talk).
 // One sheet for the whole site. Open it with openTalk().
-export const openTalk = () => window.dispatchEvent(new CustomEvent("heymia:talk"))
+export const openTalk = () => window.dispatchEvent(new CustomEvent("heytilly:talk"))
 
 type Step = "check" | "phone" | "code" | "ready" | "ringing"
 const FALLBACK: Country[] = [
@@ -63,9 +63,9 @@ const Talk = () => {
 
   useEffect(() => {
     const on = () => start()
-    window.addEventListener("heymia:talk", on)
+    window.addEventListener("heytilly:talk", on)
     if (new URLSearchParams(window.location.search).get("call") === "1") start()
-    return () => window.removeEventListener("heymia:talk", on)
+    return () => window.removeEventListener("heytilly:talk", on)
   }, [start])
 
   useEffect(() => {
@@ -86,7 +86,7 @@ const Talk = () => {
     setBusy(false)
     if (!r.ok) {
       if (r.status === 401) return setStep("phone")
-      return setError(r.error || "Mia couldn't place that call. Try again in a moment.")
+      return setError(r.error || "Tilly couldn't place that call. Try again in a moment.")
     }
     setStep("ringing")
   }
@@ -122,14 +122,14 @@ const Talk = () => {
 
   const at = step === "phone" ? 0 : step === "code" ? 1 : 2
   const heads: Record<Step, [string, string]> = {
-    check: ["One second.", "Checking if Mia already has your number."],
-    phone: ["Where should Mia call?", "She checks the number once with a code, then rings you straight away."],
+    check: ["One second.", "Checking if Tilly already has your number."],
+    phone: ["Where should Tilly call?", "She checks the number once with a code, then rings you straight away."],
     code: ["Enter the code.", via === "call" ? "You're getting a call now with a 6-digit code." : "A 6-digit code is on its way by text."],
-    ready: ["Ready when you are.", "Mia will ring the number you checked. Pick up and say hi."],
-    ringing: ["Mia is calling you.", "Pick up and talk. Ask her about any Solana coin, or tell her a level to watch."],
+    ready: ["Ready when you are.", "Tilly will ring the number you checked. Pick up and say hi."],
+    ringing: ["Tilly is calling you.", "Pick up and talk. Ask her about any Solana coin, or tell her a level to watch."],
   }
   const spent = Boolean(mins && mins.left != null && mins.left <= 0)
-  const [title, help] = step === "ready" && spent && mins ? ["You and Mia have talked it all through.", `Your talk time refills ${refillWord(mins.resetAt, mins.per)}. Your alerts still call you as normal.`] : heads[step]
+  const [title, help] = step === "ready" && spent && mins ? ["You and Tilly have talked it all through.", `Your talk time refills ${refillWord(mins.resetAt, mins.per)}. Your alerts still call you as normal.`] : heads[step]
 
   return (
     <div className="sheet-wrap" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && close()}>
@@ -163,7 +163,7 @@ const Talk = () => {
             <button className="link" type="button" disabled={busy || !phone.trim()} onClick={() => sendCode(callFirst ? "sms" : "call")}>
               {callFirst ? "Text me a code instead" : "Call me with a code instead"}
             </button>
-            <p className="muted small sheet-free">Five minutes with Mia a week are free. Holders get up to two hours a day.</p>
+            <p className="muted small sheet-free">Five minutes with Tilly a week are free. Holders get up to two hours a day.</p>
             <p className="muted small sheet-terms">{CONSENT_YOU}</p>
           </>
         ) : null}
@@ -191,7 +191,7 @@ const Talk = () => {
         {step === "ringing" ? (
           <>
             <div className="ringing-row" aria-hidden="true"><i /><i /><i /><i /><i /></div>
-            <SaveMia onSkip={close} skipLabel="Skip for now" />
+            <SaveTilly onSkip={close} skipLabel="Skip for now" />
           </>
         ) : null}
 

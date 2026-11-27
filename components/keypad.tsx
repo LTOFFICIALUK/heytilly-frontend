@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { KEY } from "./props"
 
-// Good-to-know, set on a phone keypad: press a key, Mia answers.
+// Good-to-know, set on a phone keypad: press a key, Tilly answers.
 // The keys are one rendered slab key; the lit key takes the accent like the Answer button.
 const KEYS = [
   { label: "Real call", q: "Is this a real phone call?", a: "Yes. Your phone rings like any other call. Pick up and I'm on the line, talking and listening in real time." },
@@ -32,7 +32,7 @@ const Keypad = () => {
     <div className="faq-pad">
       <div className="pad-read" role="tabpanel" id="pad-read" aria-labelledby={`pad-key-${on}`}>
         <p className="you" key={`q${on}`}><span>You</span>{k.q}</p>
-        <p className="mia" key={`a${on}`}><span>Mia</span>{k.a}</p>
+        <p className="tilly" key={`a${on}`}><span>Tilly</span>{k.a}</p>
       </div>
       <div className="pad" role="tablist" aria-label="Questions">
         {KEYS.map((key, i) => (

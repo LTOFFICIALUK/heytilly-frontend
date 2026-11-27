@@ -57,8 +57,8 @@ const Holders = () => {
   return (
     <div className="holders">
       <div className="holders-head">
-        <h1>Hold more, hear from Mia more.</h1>
-        <p className="lede">Everyone gets one alert and five minutes with Mia a week. Hold $MIA and your alerts and talk time go up on their own. Your balance is read from Phantom with a signed message. No transaction, nothing to claim.</p>
+        <h1>Hold more, hear from Tilly more.</h1>
+        <p className="lede">Everyone gets one alert and five minutes with Tilly a week. Hold $tilly and your alerts and talk time go up on their own. Your balance is read from Phantom with a signed message. No transaction, nothing to claim.</p>
       </div>
       {sample ? <p className="sample-bar" role="note"><b>Sample</b><span>Design review view. The highlighted tier is an example.</span><Link className="link" href="/holders">Leave sample</Link></p> : null}
       <TierStacks current={sample ? "Plus" : current} tiers={tiersFrom(tier)} />
@@ -67,7 +67,7 @@ const Holders = () => {
           <div className="skel line" />
         ) : !signedIn ? (
           <>
-            <div><b>Start with your number</b><p className="muted">Add your number first, then link Phantom so Mia knows your tier.</p></div>
+            <div><b>Start with your number</b><p className="muted">Add your number first, then link Phantom so Tilly knows your tier.</p></div>
             <Link className="btn" href="/app">Add my number</Link>
           </>
         ) : tier?.wallet ? (
@@ -78,7 +78,7 @@ const Holders = () => {
           </>
         ) : (
           <>
-            <div><b>Link Phantom</b><p className="muted">One signed message. Mia reads your balance and sets your tier.</p></div>
+            <div><b>Link Phantom</b><p className="muted">One signed message. Tilly reads your balance and sets your tier.</p></div>
             <button className="btn phantom" type="button" disabled={busy} onClick={link}>
               <img src="/phantom.svg" alt="" width={20} height={20} /> Link Phantom
             </button>

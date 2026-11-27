@@ -4,10 +4,10 @@ import { varied } from "../../../lib/variety"
 
 export const dynamic = "force-dynamic"
 
-const COOKIE = "heymia_session"
-const AWAY = "We can't reach Mia's line right now. Give it a minute and try again."
+const COOKIE = "heytilly_session"
+const AWAY = "We can't reach Tilly's line right now. Give it a minute and try again."
 
-// Public market reads keep working from DexScreener when the HeyMia server can't be reached.
+// Public market reads keep working from DexScreener when the HeyTilly server can't be reached.
 const marketRead = async (path: string, request: NextRequest) => {
   try {
     if (path === "hot") return NextResponse.json(await dexHot())
@@ -48,8 +48,8 @@ const proxy = async (request: NextRequest, context: { params: Promise<{ path: st
   const secret = process.env.SITE_PROXY_SECRET
   const visitor = (request.headers.get("x-real-ip") || request.headers.get("x-vercel-forwarded-for") || forwarded || "").split(",")[0]?.trim()
   if (secret && visitor) {
-    headers.set("x-heymia-proxy", secret)
-    headers.set("x-heymia-client-ip", visitor)
+    headers.set("x-heytilly-proxy", secret)
+    headers.set("x-heytilly-client-ip", visitor)
   }
 
   const hasBody = request.method !== "GET" && request.method !== "HEAD"

@@ -11,8 +11,8 @@ import CallScreen from "../../components/call-screen"
 import { CoinImg } from "../../components/coin"
 import { usd, price, compact } from "../../lib/fmt"
 import { capLabel, checkLevel } from "../../lib/level"
-import SaveMia from "../../components/save-mia"
-import { MIA_BASE } from "../../components/use-mia"
+import SaveTilly from "../../components/save-tilly"
+import { TILLY_BASE } from "../../components/use-tilly"
 
 type Coin = { ca: string; ticker: string; name: string; priceUsd: number | null; marketCap: number | null; image?: string | null }
 type TierInfo = { tier?: { name?: string; allowanceLabel?: string }; held?: number; remaining?: number; limit?: number; window?: string; mintSet?: boolean; wallet?: string | null }
@@ -212,12 +212,12 @@ const SetAlert = () => {
   if (!ready) return <div className="flow"><div className="flow-main"><div className="skel h1" /><div className="skel line" /><div className="skel panel" /></div></div>
 
   const heads: Record<Step, [string, string]> = {
-    phone: ["What’s your number?", "Mia checks it once with a code. Her calls go to this number."],
+    phone: ["What’s your number?", "Tilly checks it once with a code. Her calls go to this number."],
     code: ["Enter the code.", codeVia === "call" ? "You’re getting a call now with a 6-digit code." : "A 6-digit code is on its way by text."],
     coin: ["Which coin?", "Ticker, name, or paste the contract address."],
     level: ["What’s the level?", "Market cap or price, going up or coming down. Type 2M for two million."],
     confirm: ["Call or text?", "Read it back, then set it."],
-    done: ["Your alert is set.", "Put the phone down. Mia is watching it."],
+    done: ["Your alert is set.", "Put the phone down. Tilly is watching it."],
   }
   const [title, help] = heads[step]
 
@@ -309,7 +309,7 @@ const SetAlert = () => {
               <label className="lab" htmlFor="level">{metric === "mcap" ? "Market cap" : "Price in USD"}</label>
               <input id="level" className="field big" inputMode="decimal" autoComplete="off" maxLength={24} value={levelText} onChange={(e) => setLevelText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && checked.ok) setStep("confirm") }} placeholder={metric === "mcap" ? "2M" : "0.01"} aria-invalid={!checked.ok && Boolean(checked.message)} aria-describedby="level-help" />
               <p id="level-help" className={!checked.ok && checked.message ? "field-help bad" : "field-help"} role={!checked.ok && checked.message ? "alert" : undefined}>
-                {checked.ok ? `Mia ${delivery === "sms" ? "texts" : "calls"} when ${metric === "mcap" ? "market cap" : "the price"} ${direction === "below" ? "comes down to" : "goes up to"} ${checked.label}.` : checked.message || (metric === "mcap" ? "Shorthand works: 500K, 2M, 1.5B." : "Type the price in dollars.")}
+                {checked.ok ? `Tilly ${delivery === "sms" ? "texts" : "calls"} when ${metric === "mcap" ? "market cap" : "the price"} ${direction === "below" ? "comes down to" : "goes up to"} ${checked.label}.` : checked.message || (metric === "mcap" ? "Shorthand works: 500K, 2M, 1.5B." : "Type the price in dollars.")}
               </p>
               {metric === "mcap" && coin.marketCap ? (
                 <div className="quick" role="group" aria-label="Quick levels">
@@ -325,14 +325,14 @@ const SetAlert = () => {
           {step === "confirm" && coin ? (
             <>
               <div className="pick2" role="group" aria-label="Call or text">
-                <button type="button" className={delivery === "call" ? "on" : ""} onClick={() => setDelivery("call")}><b>Call from Mia</b><span>Your phone rings. She tells you, then stays on for questions.</span></button>
+                <button type="button" className={delivery === "call" ? "on" : ""} onClick={() => setDelivery("call")}><b>Call from Tilly</b><span>Your phone rings. She tells you, then stays on for questions.</span></button>
                 <button type="button" className={delivery === "sms" ? "on" : ""} onClick={() => setDelivery("sms")}><b>Text</b><span>A quiet message you read when you’re ready.</span></button>
               </div>
               <dl className="receipt">
                 <div><dt>Coin</dt><dd><CoinPic coin={coin} size={20} /> ${coin.ticker}</dd></div>
                 <div><dt>When</dt><dd className="num">{metric === "mcap" ? "Market cap" : "Price"} {direction === "below" ? "comes down to" : "goes up to"} {levelLabel}</dd></div>
                 {nowLabel ? <div><dt>Now</dt><dd className="num">{nowLabel}</dd></div> : null}
-                <div><dt>Then</dt><dd>{delivery === "sms" ? "Mia texts you once" : "Mia calls you and stays on the line"}</dd></div>
+                <div><dt>Then</dt><dd>{delivery === "sms" ? "Tilly texts you once" : "Tilly calls you and stays on the line"}</dd></div>
                 {tier?.tier?.name ? <div><dt>Allowance</dt><dd className="num">{tier.remaining ?? 0} of {tier.limit ?? 0} left {tier.window === "day" ? "today" : `this ${tier.window ?? "week"}`}</dd></div> : null}
               </dl>
               <label className="check">
@@ -354,7 +354,7 @@ const SetAlert = () => {
                   <img src="/phantom.svg" alt="" width={20} height={20} /> Holder? Link Phantom for more alerts
                 </button>
               )}
-<SaveMia className="in-panel" />
+<SaveTilly className="in-panel" />
             </>
           ) : null}
 
@@ -370,11 +370,11 @@ const SetAlert = () => {
           <Device shot="front">
             <CallScreen
               mode={delivery === "sms" && coin ? "text" : "ringing"}
-              coin={coin ?? MIA_BASE}
+              coin={coin ?? TILLY_BASE}
               note={coin ? undefined : "Pick a coin and your own call shows here."}
               reason={!coin ? "Your level just hit" : (level != null ? `${direction === "below" ? "Down to" : "Up to"} your ${levelLabel} ${metric === "mcap" ? "market cap " : "price "}level` : "Pick a level next")}
               stats={coin ? [{ k: "Market cap", v: usd(coin.marketCap) }, { k: "Price", v: price(coin.priceUsd) }] : []}
-              textLine={coin ? `Hey, it's Mia. $${coin.ticker} ${direction === "below" ? "came down to" : "got to"} ${levelLabel}${metric === "mcap" ? " market cap" : ""}. Call me if you want the details.` : ""}
+              textLine={coin ? `Hey, it's Tilly. $${coin.ticker} ${direction === "below" ? "came down to" : "got to"} ${levelLabel}${metric === "mcap" ? " market cap" : ""}. Call me if you want the details.` : ""}
             />
           </Device>
           <figcaption>{coin ? (delivery === "sms" ? "Your text, as it lands" : "Your call, as it rings") : "A preview of your alert"}</figcaption>
@@ -382,7 +382,7 @@ const SetAlert = () => {
         {coin && progress != null ? (
           <div className="flow-meter" aria-label={`Now ${nowLabel}`}>
             <i><span style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} /></i>
-            <span className="num">Now {nowLabel}. Mia rings at {levelLabel}.</span>
+            <span className="num">Now {nowLabel}. Tilly rings at {levelLabel}.</span>
           </div>
         ) : null}
         {tier ? (

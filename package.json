@@ -1,5 +1,5 @@
 {
-  "name": "heymia-frontend",
+  "name": "heytilly-frontend",
   "private": true,
   "scripts": {
     "dev": "next dev",

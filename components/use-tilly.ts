@@ -4,16 +4,16 @@ import { useEffect, useState } from "react"
 import { BRAND } from "../config/brand"
 import type { HotCoin } from "./use-hot"
 
-// HeyMia's own coin, $MIA: the coin every staged example on the site uses.
+// HeyTilly's own coin, $tilly: the coin every staged example on the site uses.
 // Its address comes only from NEXT_PUBLIC_TOKEN_MINT. Until that is set, and whenever its market
 // can't be read, the coin carries no figures at all and the examples speak without numbers.
-export const MIA_LOGO = "/heymia-icon-512.png"
-export const MIA_BASE: HotCoin = { ca: BRAND.ca || "mia", ticker: BRAND.ticker, name: "Mia", image: MIA_LOGO, priceUsd: null, marketCap: null, change1h: null, change24h: null, volume24h: null }
+export const TILLY_LOGO = "/heytilly-icon-512.png"
+export const TILLY_BASE: HotCoin = { ca: BRAND.ca || "tilly", ticker: BRAND.ticker, name: "Tilly", image: TILLY_LOGO, priceUsd: null, marketCap: null, change1h: null, change24h: null, volume24h: null }
 
 const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null)
 
-export const useMia = (every = 45000) => {
-  const [coin, setCoin] = useState<HotCoin>(MIA_BASE)
+export const useTilly = (every = 45000) => {
+  const [coin, setCoin] = useState<HotCoin>(TILLY_BASE)
   const [at, setAt] = useState("")
   useEffect(() => {
     if (!BRAND.ca) return
@@ -26,15 +26,15 @@ export const useMia = (every = 45000) => {
         if (stop) return
         const cap = hit ? num(hit.marketCap) : null
         if (hit && cap) {
-          setCoin({ ...MIA_BASE, priceUsd: num(hit.priceUsd), marketCap: cap, change1h: num(hit.change1h), change24h: num(hit.change24h), volume24h: num(hit.volume24h) })
+          setCoin({ ...TILLY_BASE, priceUsd: num(hit.priceUsd), marketCap: cap, change1h: num(hit.change1h), change24h: num(hit.change24h), volume24h: num(hit.volume24h) })
           setAt(new Date().toISOString())
         } else {
-          setCoin(MIA_BASE)
+          setCoin(TILLY_BASE)
           setAt("")
         }
       } catch {
         if (!stop) {
-          setCoin(MIA_BASE)
+          setCoin(TILLY_BASE)
           setAt("")
         }
       }
@@ -46,5 +46,5 @@ export const useMia = (every = 45000) => {
       window.clearInterval(timer)
     }
   }, [every])
-  return { mia: coin, live: Boolean(coin.marketCap), at }
+  return { tilly: coin, live: Boolean(coin.marketCap), at }
 }

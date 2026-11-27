@@ -1,6 +1,6 @@
 import { clearedLevel, nextLevel, pct, spoken, spokenPct, usd } from "./fmt"
 
-export type Turn = { role: "mia" | "you"; text: string }
+export type Turn = { role: "tilly" | "you"; text: string }
 export type ScriptCoin = {
   ca: string
   ticker: string
@@ -24,14 +24,14 @@ export const buildCall = (coin: ScriptCoin) => {
   const chapters: Turn[][] = [
     [],
     [
-      { role: "mia", text: `Hey, it's Mia. ${t} is past your ${spoken(level)} level.` },
-      { role: "mia", text: `It's at ${spoken(coin.marketCap)} market cap right now.` },
+      { role: "tilly", text: `Hey, it's Tilly. ${t} is past your ${spoken(level)} level.` },
+      { role: "tilly", text: `It's at ${spoken(coin.marketCap)} market cap right now.` },
     ],
     [{ role: "you", text: coin.volume24h ? "Nice. How's the volume looking?" : "Nice. How's it looking?" }],
-    [{ role: "mia", text: coin.volume24h ? `${cap(spoken(coin.volume24h))} dollars traded in the last day.${move}` : `It's holding at ${spoken(coin.marketCap)} market cap.${move}` }],
+    [{ role: "tilly", text: coin.volume24h ? `${cap(spoken(coin.volume24h))} dollars traded in the last day.${move}` : `It's holding at ${spoken(coin.marketCap)} market cap.${move}` }],
     [
       { role: "you", text: `Call me again at ${spoken(next)}.` },
-      { role: "mia", text: `Done. I'll ring you when ${t} gets to ${spoken(next)}.` },
+      { role: "tilly", text: `Done. I'll ring you when ${t} gets to ${spoken(next)}.` },
     ],
   ]
   return {
@@ -67,7 +67,7 @@ export const buildAsks = (coin: ScriptCoin): { q: string; a: string; reads: stri
 export const pickExample = <T extends ScriptCoin>(coins: T[]): T | null =>
   coins.find((c) => c.marketCap && c.volume24h && c.change1h != null && c.change1h >= 0.5) ?? coins.find((c) => c.marketCap && c.volume24h) ?? coins[0] ?? null
 
-// A free-form chat, for the "talk to Mia" example: what she says when you ask what's moving.
+// A free-form chat, for the "talk to Tilly" example: what she says when you ask what's moving.
 // Picks the strongest riser on the hot list so every number is live and reads well out loud.
 export const pickMover = <T extends ScriptCoin>(coins: T[], skip?: string | null): T | null => {
   const pool = coins.filter((c) => c.ca !== skip && c.marketCap && c.volume24h)
@@ -82,8 +82,8 @@ export const buildChat = (coin: ScriptCoin): Turn[] => {
   const up24h = coin.change24h != null && coin.change24h >= 0.5
   const move = up1h ? `${t} is up ${spokenPct(coin.change1h)} this hour.` : up24h ? `${t} is up ${spokenPct(coin.change24h)} on the day.` : `${t} has ${spoken(coin.volume24h)} dollars traded today.`
   return [
-    { role: "you", text: "Hey Mia, what's moving?" },
-    { role: "mia", text: `Hey! ${move} It's at ${spoken(coin.marketCap)} market cap.` },
+    { role: "you", text: "Hey Tilly, what's moving?" },
+    { role: "tilly", text: `Hey! ${move} It's at ${spoken(coin.marketCap)} market cap.` },
   ]
 }
 
@@ -94,21 +94,21 @@ export const plainCall = (ticker: string): Turn[][] => {
   return [
     [],
     [
-      { role: "mia", text: `Hey, it's Mia. ${t} just hit your level.` },
-      { role: "mia", text: "Want the numbers? I've got them right here." },
+      { role: "tilly", text: `Hey, it's Tilly. ${t} just hit your level.` },
+      { role: "tilly", text: "Want the numbers? I've got them right here." },
     ],
     [{ role: "you", text: "Go on then. How's it looking?" }],
-    [{ role: "mia", text: "I'll read you the market cap, the volume and the move, exactly as they are this second." }],
+    [{ role: "tilly", text: "I'll read you the market cap, the volume and the move, exactly as they are this second." }],
     [
       { role: "you", text: "Call me again at the next level." },
-      { role: "mia", text: `Done. I'll ring you when ${t} gets there.` },
+      { role: "tilly", text: `Done. I'll ring you when ${t} gets there.` },
     ],
   ]
 }
 
 export const plainChat = (ticker: string): Turn[] => [
-  { role: "you", text: `Hey Mia, how's $${ticker} doing?` },
-  { role: "mia", text: "Hey! I'm watching it for you. I'll ring you the second it hits your level." },
+  { role: "you", text: `Hey Tilly, how's $${ticker} doing?` },
+  { role: "tilly", text: "Hey! I'm watching it for you. I'll ring you the second it hits your level." },
 ]
 
 export const chatAbout = (coin: ScriptCoin): Turn[] => {
@@ -117,7 +117,7 @@ export const chatAbout = (coin: ScriptCoin): Turn[] => {
   const up24h = coin.change24h != null && coin.change24h >= 0.5
   const move = up1h ? ` It's up ${spokenPct(coin.change1h)} this hour.` : up24h ? ` It's up ${spokenPct(coin.change24h)} on the day.` : ""
   return [
-    { role: "you", text: `Hey Mia, how's ${t} doing?` },
-    { role: "mia", text: `Hey! ${t} is at ${spoken(coin.marketCap)} market cap.${move}` },
+    { role: "you", text: `Hey Tilly, how's ${t} doing?` },
+    { role: "tilly", text: `Hey! ${t} is at ${spoken(coin.marketCap)} market cap.${move}` },
   ]
 }

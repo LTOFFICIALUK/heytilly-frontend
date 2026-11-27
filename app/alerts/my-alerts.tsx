@@ -8,11 +8,11 @@ import { compact, nextLevel, price, usd, when } from "../../lib/fmt"
 import { useHot, type HotCoin } from "../../components/use-hot"
 import { CoinImg, coinSrc } from "../../components/coin"
 import { useGoodCoins } from "../../components/coin-check"
-import { useMia } from "../../components/use-mia"
+import { useTilly } from "../../components/use-tilly"
 import TimePick from "../../components/time-pick"
 import { sampleData } from "./sample"
 import MinutesGauge from "../../components/minutes-gauge"
-import SaveMia, { miaSaved } from "../../components/save-mia"
+import SaveTilly, { tillySaved } from "../../components/save-tilly"
 import { minutesFrom } from "../../lib/tier"
 import { TalkButton } from "../../components/talk"
 
@@ -47,7 +47,7 @@ const progressOf = (a: AlertRow) => {
   if (!now || !a.level) return null
   return Math.max(0, Math.min(1, a.direction === "above" ? now / a.level : a.level / now))
 }
-const statusWord = (s: string) => (s === "fired" ? "Mia called" : s === "paused" ? "Paused" : s === "held" ? "Held for quiet hours" : s === "waiting" ? "Waiting to come back" : "Watching")
+const statusWord = (s: string) => (s === "fired" ? "Tilly called" : s === "paused" ? "Paused" : s === "held" ? "Held for quiet hours" : s === "waiting" ? "Waiting to come back" : "Watching")
 
 const Pic = ({ a }: { a: AlertRow }) => <CoinImg coin={a} size={44} />
 const srcOf = (c: HotCoin) => coinSrc(c)
@@ -59,36 +59,36 @@ const Via = ({ how }: { how: "call" | "sms" | "both" }) => (
     ) : (
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.5 4.5h2.700l1.500 4-2 1.300a10 10 0 0 0 5.500 5.500l1.300-2 4 1.500v2.700a2 2 0 0 1-2.200 2A15.500 15.500 0 0 1 4.500 6.700a2 2 0 0 1 2-2.200z" /></svg>
     )}
-    {how === "sms" ? "Text" : "Call from Mia"}
+    {how === "sms" ? "Text" : "Call from Tilly"}
   </span>
 )
 
-type Turn = { role: "mia" | "you"; text: string; at?: string }
-type MiaCall = { id: string; at: string; kind: "alert" | "talk" | "inbound"; ticker: string | null; durationS: number | null; turns: Turn[] }
-const kindWord = (k: MiaCall["kind"]) => (k === "alert" ? "Alert call" : k === "inbound" ? "You called Mia" : "Mia called you")
+type Turn = { role: "tilly" | "you"; text: string; at?: string }
+type TillyCall = { id: string; at: string; kind: "alert" | "talk" | "inbound"; ticker: string | null; durationS: number | null; turns: Turn[] }
+const kindWord = (k: TillyCall["kind"]) => (k === "alert" ? "Alert call" : k === "inbound" ? "You called Tilly" : "Tilly called you")
 const lasted = (s: number | null) => (s == null ? "" : s < 60 ? `${s}s` : `${Math.floor(s / 60)}m ${String(s % 60).padStart(2, "0")}s`)
 
 const MyAlerts = () => {
   const { coins: allHot } = useHot(60000)
   // only coins whose art passes the same check the landing board uses
   const hot = useGoodCoins(allHot, srcOf)
-  const { mia: miaCoin, live: miaLive } = useMia(60000)
+  const { tilly: tillyCoin, live: tillyLive } = useTilly(60000)
   const [sample, setSample] = useState(false)
   const [sampled, setSampled] = useState(false)
   const [saveOpen, setSaveOpen] = useState(false)
   useEffect(() => {
     let hidden = false
     try {
-      hidden = localStorage.getItem("heymia-save-skipped") === "1"
+      hidden = localStorage.getItem("heytilly-save-skipped") === "1"
     } catch {
       hidden = false
     }
-    setSaveOpen(!hidden && !miaSaved())
+    setSaveOpen(!hidden && !tillySaved())
   }, [])
   const skipSave = () => {
     setSaveOpen(false)
     try {
-      localStorage.setItem("heymia-save-skipped", "1")
+      localStorage.setItem("heytilly-save-skipped", "1")
     } catch {
       // hidden for this visit
     }
@@ -101,7 +101,7 @@ const MyAlerts = () => {
   const [texts, setTexts] = useState<TextRow[]>([])
   const [tier, setTier] = useState<TierInfo | null>(null)
   const [tab, setTab] = useState<"live" | "calls" | "history" | "settings">("live")
-  const [mia, setMia] = useState<MiaCall[]>([])
+  const [tilly, setTilly] = useState<TillyCall[]>([])
   const [openCall, setOpenCall] = useState<string | null>(null)
   const [away, setAway] = useState(false)
   const [error, setError] = useState("")
@@ -135,7 +135,7 @@ const MyAlerts = () => {
     const t = await apiSend("tier", undefined, "GET")
     if (t.ok) setTier(t.payload as TierInfo)
     const c = await apiSend("calls", undefined, "GET")
-    if (c.ok && Array.isArray(c.payload.calls)) setMia(c.payload.calls as MiaCall[])
+    if (c.ok && Array.isArray(c.payload.calls)) setTilly(c.payload.calls as TillyCall[])
     setReady(true)
   }, [])
 
@@ -162,8 +162,8 @@ const MyAlerts = () => {
     setCalls(d.calls)
     setTexts(d.texts)
     setTier(d.tier)
-    setMia(d.mia)
-    setOpenCall(d.mia[0].id)
+    setTilly(d.tilly)
+    setOpenCall(d.tilly[0].id)
     const tabParam = new URLSearchParams(window.location.search).get("tab")
     if (tabParam === "calls" || tabParam === "history" || tabParam === "settings") setTab(tabParam)
     setSignedIn(true)
@@ -226,26 +226,26 @@ const MyAlerts = () => {
     return (
       <div className="dash first">
         <h1>Your alerts live here.</h1>
-        <p className="muted">Set your first one and it shows on this page with how close the coin is to your level. Every call with Mia is kept here too, word for word.</p>
+        <p className="muted">Set your first one and it shows on this page with how close the coin is to your level. Every call with Tilly is kept here too, word for word.</p>
         <div className="cta-row">
           <Link className="btn" href="/app">Set an alert</Link>
           <Link className="btn ghost" href="/app">Sign in</Link>
         </div>
-        {away ? <p className="note" role="status">We can’t reach Mia’s line right now, so sign in is paused. Live prices below are still current.</p> : null}
+        {away ? <p className="note" role="status">We can’t reach Tilly’s line right now, so sign in is paused. Live prices below are still current.</p> : null}
         {hot.length ? (
           <div className="example" aria-label="How your alerts will look">
             <div className="example-head"><span>How an alert looks</span><span>Live prices, example levels</span></div>
-            {/* HeyMia's own coin leads the example. It shows figures only when its market is live. */}
-            {!miaLive ? (
+            {/* HeyTilly's own coin leads the example. It shows figures only when its market is live. */}
+            {!tillyLive ? (
               <div className="alert-row">
-                <CoinImg coin={miaCoin} size={44} />
-                <div className="alert-coin"><b>${miaCoin.ticker}</b><small>{miaCoin.name}</small></div>
+                <CoinImg coin={tillyCoin} size={44} />
+                <div className="alert-coin"><b>${tillyCoin.ticker}</b><small>{tillyCoin.name}</small></div>
                 <div className="alert-level"><small>Market cap up to</small><b>Your level</b></div>
-                <div className="alert-track"><small>Mia rings the second it hits</small></div>
+                <div className="alert-track"><small>Tilly rings the second it hits</small></div>
                 <div className="alert-how"><span className="alert-status is-armed">Watching</span><Via how="call" /></div>
               </div>
             ) : null}
-            {(miaLive ? [miaCoin, ...hot.slice(0, 2)] : hot.slice(0, 2)).map((c, i) => {
+            {(tillyLive ? [tillyCoin, ...hot.slice(0, 2)] : hot.slice(0, 2)).map((c, i) => {
               const lv = nextLevel(c.marketCap)
               const p = lv && c.marketCap ? Math.round((c.marketCap / lv) * 100) : 0
               return (
@@ -266,7 +266,7 @@ const MyAlerts = () => {
           <div className="example"><div className="skel row" /><div className="skel row" /></div>
         )}
         <section className="calls-first">
-          <h2>Your calls with Mia</h2>
+          <h2>Your calls with Tilly</h2>
           <p className="muted">After your first call, the whole conversation appears here: who said what, the coin, and how long you talked.</p>
           <TalkButton className="btn ghost" />
         </section>
@@ -297,7 +297,7 @@ const MyAlerts = () => {
       ) : null}
       <div className="dash-hero">
         <div>
-          <span className="dash-k">Mia is watching</span>
+          <span className="dash-k">Tilly is watching</span>
           <b className="dash-num num">{watching}</b>
           <span className="muted">{watching === 1 ? "alert" : "alerts"} for {user?.phone}{fired.length ? `. ${fired.length} already called.` : ""}</span>
         </div>
@@ -326,12 +326,12 @@ const MyAlerts = () => {
         </div>
       </div>
 
-      {saveOpen ? <SaveMia onSkip={skipSave} /> : null}
+      {saveOpen ? <SaveTilly onSkip={skipSave} /> : null}
 
       <div className="tabs" role="tablist">
         {(["live", "calls", "history", "settings"] as const).map((t) => (
           <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} type="button" onClick={() => setTab(t)}>
-            {t === "live" ? `Alerts ${live.length + fired.length}` : t === "calls" ? "Calls with Mia" : t === "history" ? "Log" : "Settings"}
+            {t === "live" ? `Alerts ${live.length + fired.length}` : t === "calls" ? "Calls with Tilly" : t === "history" ? "Log" : "Settings"}
           </button>
         ))}
       </div>
@@ -398,9 +398,9 @@ const MyAlerts = () => {
       ) : null}
 
       {tab === "calls" ? (
-        mia.length ? (
+        tilly.length ? (
           <ul className="calls">
-            {mia.map((c) => {
+            {tilly.map((c) => {
               const logo = logoFor(c.ticker)
               const isOpen = openCall === c.id
               return (
@@ -422,8 +422,8 @@ const MyAlerts = () => {
                   {isOpen ? (
                     <div className="said transcript">
                       {c.turns.length ? c.turns.map((t, i) => (
-                        <p key={i} className={t.role}><span>{t.role === "mia" ? "Mia" : "You"}</span>{t.text}</p>
-                      )) : <p className="mia"><span>Mia</span>This call was a quick one. Longer chats show word for word.</p>}
+                        <p key={i} className={t.role}><span>{t.role === "tilly" ? "Tilly" : "You"}</span>{t.text}</p>
+                      )) : <p className="tilly"><span>Tilly</span>This call was a quick one. Longer chats show word for word.</p>}
                     </div>
                   ) : null}
                 </li>
@@ -432,7 +432,7 @@ const MyAlerts = () => {
           </ul>
         ) : (
           <div className="empty-box">
-            <p>After your first call with Mia, the whole conversation appears here: who said what, the coin, and how long you talked.</p>
+            <p>After your first call with Tilly, the whole conversation appears here: who said what, the coin, and how long you talked.</p>
             <TalkButton />
           </div>
         )
@@ -449,13 +449,13 @@ const MyAlerts = () => {
             </tbody>
           </table>
         ) : (
-          <div className="empty-box"><p>Every call and text Mia sends you is listed here, with the time and the result.</p></div>
+          <div className="empty-box"><p>Every call and text Tilly sends you is listed here, with the time and the result.</p></div>
         )
       ) : null}
 
       {tab === "settings" && user ? (
         <div className="settings">
-          <label className="lab" htmlFor="nm">Name Mia uses on the call</label>
+          <label className="lab" htmlFor="nm">Name Tilly uses on the call</label>
           <input id="nm" className="field" value={name} maxLength={20} onChange={(e) => setName(e.target.value)} placeholder="Optional" />
           <label className="lab">Quiet hours (texts only, no calls)</label>
           <div className="row2 quiet">
@@ -482,7 +482,7 @@ const MyAlerts = () => {
               {user.stopped ? "Turn back on" : "Stop everything"}
             </button>
           </div>
-<a className="link" href="/api/contact.vcf">Save Mia to your contacts</a>
+<a className="link" href="/api/contact.vcf">Save Tilly to your contacts</a>
           <button className="link" type="button" onClick={async () => { if (!sample) await fetch("/api/logout", { method: "POST" }); window.location.href = sample ? "/alerts" : "/" }}>{sample ? "Leave sample" : "Sign out"}</button>
         </div>
       ) : null}

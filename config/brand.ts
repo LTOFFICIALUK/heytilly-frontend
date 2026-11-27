@@ -1,26 +1,26 @@
-const x = process.env.NEXT_PUBLIC_X || "heymiafun"
+const x = process.env.NEXT_PUBLIC_X || "heytilly"
 
 export const BRAND = {
-  name: "HeyMia",
-  domain: "heymia.fun",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://heymia.vercel.app",
+  name: "HeyTilly",
+  domain: "heytilly.fun",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://heytilly.vercel.app",
   x,
   xUrl: `https://x.com/${x}`,
-  // HeyMia's own coin. The address comes only from the environment and stays empty until launch.
-  ticker: "MIA",
+  // HeyTilly's own coin. The address comes only from the environment and stays empty until launch.
+  ticker: "tilly",
   ca: process.env.NEXT_PUBLIC_TOKEN_MINT || "",
-  tagline: "Your coin hits the level. Mia calls you.",
+  tagline: "Your coin hits the level. Tilly calls you.",
   description:
-    "Mia is an AI who phones you when a Solana coin hits your level, then stays on the line. Ask her anything about the coin and she answers with live numbers.",
-  rule: "set a level. mia calls.",
+    "Tilly is an AI who phones you when a Solana coin hits your level, then stays on the line. Ask her anything about the coin and she answers with live numbers.",
+  rule: "set a level. tilly calls.",
 }
 
 export const CONSENT =
-  "I agree HeyMia can call and text this number with an AI voice about alerts I set and calls I ask for. Reply STOP or press 9 on a call to stop."
+  "I agree HeyTilly can call and text this number with an AI voice about alerts I set and calls I ask for. Reply STOP or press 9 on a call to stop."
 
 // the same consent, said to the reader, for places with no tick box
 export const CONSENT_YOU =
-  "By continuing you agree HeyMia can call and text this number with an AI voice about alerts you set and calls you ask for. Reply STOP or press 9 on a call to stop."
+  "By continuing you agree HeyTilly can call and text this number with an AI voice about alerts you set and calls you ask for. Reply STOP or press 9 on a call to stop."
 
 // Holder tiers. Alerts and call minutes are the two allowances; the API's own figures win when it sends them (lib/tier.ts).
 export type Per = "week" | "day"

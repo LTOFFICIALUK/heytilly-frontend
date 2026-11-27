@@ -15,10 +15,10 @@ const MinutesGauge = ({ m, compact = false }: { m: Minutes; compact?: boolean })
         {known ? (
           <b className="num">{minWord(m.left as number)} <small>of {m.total} left {leftWord(m.per)}</small></b>
         ) : (
-          <b className="num">{m.total} min <small>with Mia {perWord(m.per)}</small></b>
+          <b className="num">{m.total} min <small>with Tilly {perWord(m.per)}</small></b>
         )}
       </div>
-      <div className="mins-wave" role="img" aria-label={known ? `${minWord(m.left as number)} of ${m.total} left ${leftWord(m.per)}` : `${m.total} minutes with Mia ${perWord(m.per)}`}>
+      <div className="mins-wave" role="img" aria-label={known ? `${minWord(m.left as number)} of ${m.total} left ${leftWord(m.per)}` : `${m.total} minutes with Tilly ${perWord(m.per)}`}>
         {BARS.map((h, i) => <i key={i} className={i < lit ? "on" : ""} style={{ height: `${h * 100}%` }} />)}
       </div>
       {out ? <p className="mins-note">You've had all your talk time for now. It refills {refillWord(m.resetAt, m.per)}.</p> : null}

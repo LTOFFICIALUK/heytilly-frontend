@@ -15,7 +15,7 @@ const Nav = () => {
   const path = usePathname()
   return (
     <header className="nav">
-      <Link href="/" className="brand" aria-label="HeyMia home">
+      <Link href="/" className="brand" aria-label="HeyTilly home">
         <Mark size={22} />
         <Wordmark height={15} />
       </Link>

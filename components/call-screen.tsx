@@ -72,7 +72,7 @@ const CallScreen = ({ mode, coin, reason, note, stats, turns = [], set, stamp, i
         <div className="cs-text">
           <span className="cs-label">Text message</span>
           <div className="cs-sms">
-            <div className="cs-sms-from"><Mark size={16} /><b>Mia</b><time>{clock}</time></div>
+            <div className="cs-sms-from"><Mark size={16} /><b>Tilly</b><time>{clock}</time></div>
             <p>{textLine}</p>
           </div>
         </div>
@@ -83,7 +83,7 @@ const CallScreen = ({ mode, coin, reason, note, stats, turns = [], set, stamp, i
           <div className="cs-who">
             <Mark size={54} className="cs-avatar" />
             <span className="cs-label">Incoming call</span>
-            <strong className="cs-name">Mia</strong>
+            <strong className="cs-name">Tilly</strong>
             <span className="cs-ring">Ringing <b>{timer(secs % 30)}</b></span>
           </div>
           {coin ? (
@@ -123,18 +123,18 @@ const CallScreen = ({ mode, coin, reason, note, stats, turns = [], set, stamp, i
           <div className="cs-live-head">
             <Mark size={34} className="cs-avatar" />
             <div>
-              <strong>Mia</strong>
+              <strong>Tilly</strong>
               {coin ? <span className="cs-live-coin"><CoinImg coin={coin} size={16} /> ${coin.ticker}</span> : null}
             </div>
             <span className="cs-timer">{timer(secs + 4)}</span>
           </div>
-          <div className={`cs-wave ${speaking === "mia" ? "on" : speaking === "you" ? "you" : ""}`} aria-hidden="true">
+          <div className={`cs-wave ${speaking === "tilly" ? "on" : speaking === "you" ? "you" : ""}`} aria-hidden="true">
             {BARS.map((h, i) => <i key={i} style={{ ["--h" as string]: h, ["--i" as string]: i }} />)}
           </div>
           <div className="cs-caps" aria-live="off">
             {turns.slice(-4).map((t, i, list) => (
               <p key={`${turns.length - list.length + i}-${t.text}`} className={`cs-cap ${t.role} ${i === list.length - 1 ? "now" : ""}`}>
-                <span>{t.role === "mia" ? "Mia" : "You"}</span>
+                <span>{t.role === "tilly" ? "Tilly" : "You"}</span>
                 {t.text}
               </p>
             ))}

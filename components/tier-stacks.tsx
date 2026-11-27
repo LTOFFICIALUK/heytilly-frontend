@@ -3,7 +3,7 @@ import { compact } from "../lib/fmt"
 import { Mark } from "./marks"
 import { STACKS } from "./props"
 
-// Holder tiers drawn as rendered stacks of HeyMia coins on the stage floor.
+// Holder tiers drawn as rendered stacks of HeyTilly coins on the stage floor.
 // Each stack grows with the tier and carries its two allowances above it: alerts and call minutes.
 const per = (p: "week" | "day") => (p === "day" ? "a day" : "a week")
 

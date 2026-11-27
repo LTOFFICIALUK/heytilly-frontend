@@ -47,7 +47,7 @@ export const nextLevel = (mcap: number | null | undefined) => {
   return 10 * power
 }
 
-// Numbers the way Mia says them: "two point four million", "eighty one thousand".
+// Numbers the way Tilly says them: "two point four million", "eighty one thousand".
 const ONES = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
 const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"]
 

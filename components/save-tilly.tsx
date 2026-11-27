@@ -5,15 +5,15 @@ import qrcode from "qrcode-generator"
 import { BRAND } from "../config/brand"
 import { apiSend } from "../lib/api"
 import CallScreen from "./call-screen"
-import { MIA_BASE } from "./use-mia"
+import { TILLY_BASE } from "./use-tilly"
 
-// "Save Mia to your contacts": once she is a contact, a call from her shows her name and the Mm face,
+// "Save Tilly to your contacts": once she is a contact, a call from her shows her name and the Mm face,
 // and a saved contact can be allowed through Do Not Disturb. One tap opens the contact card
 // (iPhone opens its add-contact sheet, Android downloads the card). On a computer there is a code to scan.
 const CARD = "/api/contact.vcf"
-const KEY = "heymia-mia-saved"
+const KEY = "heytilly-tilly-saved"
 
-export const miaSaved = () => {
+export const tillySaved = () => {
   try {
     return localStorage.getItem(KEY) === "1"
   } catch {
@@ -32,14 +32,14 @@ const Qr = ({ text }: { text: string }) => {
     return { n, d }
   }, [text])
   return (
-    <svg className="save-qr" viewBox={`-2 -2 ${cells.n + 4} ${cells.n + 4}`} role="img" aria-label="Code to open Mia's contact card on your phone" shapeRendering="crispEdges">
+    <svg className="save-qr" viewBox={`-2 -2 ${cells.n + 4} ${cells.n + 4}`} role="img" aria-label="Code to open Tilly's contact card on your phone" shapeRendering="crispEdges">
       <rect x="-2" y="-2" width={cells.n + 4} height={cells.n + 4} rx="2" fill="#fff" />
       <path d={cells.d} fill="#000" />
     </svg>
   )
 }
 
-const SaveMia = ({ onSkip, skipLabel = "Not now", className = "" }: { onSkip?: () => void; skipLabel?: string; className?: string }) => {
+const SaveTilly = ({ onSkip, skipLabel = "Not now", className = "" }: { onSkip?: () => void; skipLabel?: string; className?: string }) => {
   const [kind, setKind] = useState<"ios" | "android" | "desktop">("desktop")
   const [saved, setSaved] = useState(false)
   const [origin, setOrigin] = useState(BRAND.url)
@@ -56,7 +56,7 @@ const SaveMia = ({ onSkip, skipLabel = "Not now", className = "" }: { onSkip?: (
       mark()
       return setSent("Sent. Open the text on your phone and tap the card.")
     }
-    setSent(r.status === 401 ? "Check your number first, then Mia can text you her card." : r.error || "That text didn't go out. Scan the code instead.")
+    setSent(r.status === 401 ? "Check your number first, then Tilly can text you her card." : r.error || "That text didn't go out. Scan the code instead.")
   }
 
   useEffect(() => {
@@ -64,7 +64,7 @@ const SaveMia = ({ onSkip, skipLabel = "Not now", className = "" }: { onSkip?: (
     const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)
     setKind(ios ? "ios" : /Android/.test(ua) ? "android" : "desktop")
     setOrigin(window.location.origin)
-    setSaved(miaSaved())
+    setSaved(tillySaved())
   }, [])
 
   const mark = () => {
@@ -77,26 +77,26 @@ const SaveMia = ({ onSkip, skipLabel = "Not now", className = "" }: { onSkip?: (
   }
 
   return (
-    <section className={`save ${className}`} aria-label="Save Mia to your contacts">
+    <section className={`save ${className}`} aria-label="Save Tilly to your contacts">
       <div className="save-phone" aria-hidden="true">
         <div className="save-screen">
-          <CallScreen mode="ringing" coin={MIA_BASE} reason="Your level just hit" />
+          <CallScreen mode="ringing" coin={TILLY_BASE} reason="Your level just hit" />
         </div>
       </div>
       <div className="save-copy">
-        <h3>{saved ? "Mia's in your contacts." : "Save Mia to your contacts."}</h3>
-        <p>{saved ? "Her name and face show up the next time she rings." : "So it says Mia when I call, with my face on it, and I can get through Do Not Disturb."}</p>
+        <h3>{saved ? "Tilly's in your contacts." : "Save Tilly to your contacts."}</h3>
+        <p>{saved ? "Her name and face show up the next time she rings." : "So it says Tilly when I call, with my face on it, and I can get through Do Not Disturb."}</p>
         {kind === "desktop" ? (
           <div className="save-desk">
             <Qr text={`${origin}${CARD}`} />
-            <p>Point your phone's camera at the code to open Mia's contact card.</p>
+            <p>Point your phone's camera at the code to open Tilly's contact card.</p>
           </div>
         ) : null}
         <div className="save-acts">
           {/* iPhone opens the card in its own add-contact sheet; a download attribute would get in the way there */}
-          <a className={kind === "desktop" ? "btn ghost" : "btn"} href={CARD} {...(kind === "ios" ? {} : { download: "Mia.vcf" })} onClick={mark}>
+          <a className={kind === "desktop" ? "btn ghost" : "btn"} href={CARD} {...(kind === "ios" ? {} : { download: "Tilly.vcf" })} onClick={mark}>
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="10" cy="8.500" r="3.500" /><path d="M3.500 19.500a6.500 6.500 0 0 1 13 0M18.500 7.500v5M16 10h5" /></svg>
-            {kind === "desktop" ? "Download the contact card" : saved ? "Open the card again" : "Save Mia"}
+            {kind === "desktop" ? "Download the contact card" : saved ? "Open the card again" : "Save Tilly"}
           </a>
           {kind === "desktop" ? <button type="button" className="link" disabled={sending} onClick={textIt}>{sending ? "Sending" : "Text it to my phone"}</button> : null}
           {onSkip ? <button type="button" className="link" onClick={onSkip}>{saved ? "Done" : skipLabel}</button> : null}
@@ -107,4 +107,4 @@ const SaveMia = ({ onSkip, skipLabel = "Not now", className = "" }: { onSkip?: (
   )
 }
 
-export default SaveMia
+export default SaveTilly

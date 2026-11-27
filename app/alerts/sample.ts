@@ -15,10 +15,10 @@ export const sampleData = (hot: ScriptCoin[]) => {
     { ...base(3, "s4"), metric: "mcap" as const, direction: "above" as const, level: clearedLevel(c(3).marketCap) ?? 1e5, delivery: "call" as const, status: "fired", createdAt: ago(900), firedAt: ago(42) },
   ]
   const mover = pickMover(hot, c(3).ca) ?? c(0)
-  const mia = [
+  const tilly = [
     { id: "m1", at: ago(42), kind: "alert" as const, ticker: c(3).ticker, durationS: 94, turns: buildCall(c(3)).chapters.flat() },
     { id: "m2", at: ago(260), kind: "talk" as const, ticker: mover.ticker, durationS: 38, turns: buildChat(mover) },
-    { id: "m3", at: ago(1560), kind: "inbound" as const, ticker: null, durationS: 21, turns: [{ role: "you" as const, text: "Hey Mia, text me next time instead." }, { role: "mia" as const, text: "Sure. Your next alert comes as a text." }] },
+    { id: "m3", at: ago(1560), kind: "inbound" as const, ticker: null, durationS: 21, turns: [{ role: "you" as const, text: "Hey Tilly, text me next time instead." }, { role: "tilly" as const, text: "Sure. Your next alert comes as a text." }] },
   ]
   return {
     user: { phone: "+44 7700 900123", name: "Sam", timezone: "Europe/London", quietStart: "23:00", quietEnd: "07:00", ringsDefault: 3, stopped: false, callerNumber: null },
@@ -26,6 +26,6 @@ export const sampleData = (hot: ScriptCoin[]) => {
     calls: [{ id: "c1", alertId: "s4", status: "completed", answered: true, createdAt: ago(42) }],
     texts: [{ id: "t1", alertId: "s2", status: "delivered", createdAt: ago(2900) }],
     tier: { tier: { name: "Holder", allowanceLabel: "2 alerts a day", minutes: 10, minutesPer: "day" }, held: 250_000, remaining: 1, limit: 2, window: "day", wallet: "sample", minutesLeft: 7, minutesUsed: 3, minutesResetAt: new Date(new Date(now + 86_400_000).setHours(0, 0, 0, 0)).toISOString() },
-    mia,
+    tilly,
   }
 }
