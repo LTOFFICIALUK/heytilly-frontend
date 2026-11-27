@@ -7,7 +7,7 @@ import Talk from "../components/talk"
 import Switcher from "../components/switcher"
 import "./globals.css"
 
-const image = "/og-heytilly-1200x630.png"
+const image = "/og-heytilly-pigtails-1200x630.png"
 const title = "HeyTilly. Your coin hits the level, Tilly calls you."
 
 export const metadata: Metadata = {
